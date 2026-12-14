@@ -1,6 +1,6 @@
 # Estado atual — Concursos
 
-- Versão: **0.35.0**. Produção: https://sosoft142.github.io/concursos/.
+- Versão: **0.35.1**. Produção: https://sosoft142.github.io/concursos/.
 - Repositório: `Sosoft142/concursos`, branch principal `main`.
 - PWA sem framework ou bundler; fonte pública em `dist/`, com módulos ES e CSS separado. Organização inspirada no Retomar.
 - Raiz do Pages preservada por arquivos gerados. `npm run build` prepara shell, manifesto e workers compatíveis.
