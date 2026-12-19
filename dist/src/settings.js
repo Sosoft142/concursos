@@ -60,15 +60,15 @@ app.cgRender = function () {
      edOpen na hora em que constrói */
   if (app.edOpen.cor === undefined) app.edOpen.cor = true;
   if (app.edOpen.some === undefined) app.edOpen.some = true;
-  var h = app.modalHead('Configurações', 'i23', 'cgFechar()') + '<div class="modal-b">';
+  var h = app.modalHead('Configurações', 'i23', 'cgFechar()') + '<div class="modal-b settings-body">';
   h += app.installPanel.html();
-  h += app.edNota('O que você escolher aqui vale para este aparelho e vai junto na sincronização. Nada some de verdade: esconder uma seção só tira ela da tela.');
-  var c = '<div class="cor-grade">';
+  h += app.edNota('A cor muda na prévia. Salve para aplicar as configurações e incluí-las na sincronização.');
+  var c = '<p class="settings-field-label">Cor de destaque</p><div class="cor-grade">';
   app.ACENTOS.forEach(function (a) {
     c += '<button type="button" class="cor-op' + (app.CG.acento === a.id ? ' on' : '') + '" onclick="cgAcento(\'' + a.id + '\')"' + ' aria-pressed="' + (app.CG.acento === a.id ? 'true' : 'false') + '" title="' + app.ea(a.n) + '">' + '<span class="cor-bola" style="background:' + a.cor + '"></span><span class="cor-n">' + app.tx(a.n) + '</span></button>';
   });
   c += '</div>';
-  h += app.edSec('cor', 'Cor de destaque', app.acentoDe(app.CG.acento).n, c);
+  h += app.edSec('cor', 'Aparência', app.acentoDe(app.CG.acento).n, c);
   var o = '';
   o += '<p class="hint" style="margin:0 0 12px">Desmarque o que você não usa. A seção some da tela e do menu, e os dados continuam guardados — é só remarcar para ela voltar.</p>';
   app.OCULTAVEIS.forEach(function (s) {
@@ -77,7 +77,7 @@ app.cgRender = function () {
   var n = app.OCULTAVEIS.filter(function (s) {
     return app.CG.oculto[s.id];
   }).length;
-  h += app.edSec('some', 'O que aparece', n ? n + ' escondida' + (n > 1 ? 's' : '') : 'tudo visível', o);
+  h += app.edSec('some', 'Seções exibidas', n ? n + ' escondida' + (n > 1 ? 's' : '') : 'tudo visível', o);
   h += '</div><div class="modal-f"><span class="sp"></span>' + '<button class="btn ghost" onclick="cgCancelar()">Cancelar</button>' + '<button class="btn primary" onclick="cgSalvar()">' + app.ic('i32') + 'Salvar</button></div>';
   app.modalAbrir(h, false);
 };
