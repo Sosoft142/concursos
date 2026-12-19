@@ -2,7 +2,7 @@ import { app } from './state.js';
 import { ACCENTS, ACCENT_TEXT } from './appearance.js';
 
 export function start() {
-  app.APP_VERSAO = '0.35.2';
+  app.APP_VERSAO = '0.35.3';
   app.SEED = {
     materias: [{
       id: 'lp',
@@ -530,15 +530,4 @@ export function start() {
       navigator.serviceWorker.register('sw.js').catch(function () {});
     });
   }
-  app.pwaPrompt = null;
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    app.pwaPrompt = e;
-    app.pwaBotao();
-  });
-  window.addEventListener('appinstalled', function () {
-    app.pwaPrompt = null;
-    app.pwaBotao();
-  });
-  app.pwaBotao();
 }
