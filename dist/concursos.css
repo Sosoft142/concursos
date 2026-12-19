@@ -974,3 +974,7 @@ main.wrap{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 .pwa-install .pwa-install-guide li+li{margin-top:4px}
 .pwa-install .pwa-install-guide p{font-size:12px;margin:8px 0 0;line-height:1.4;color:inherit}
 .settings-stack>.pwa-install{margin-bottom:0}
+
+/* Hierarquia das configurações, sem alterar os demais editores. */
+.settings-body .ed-h{font-size:15px;font-weight:600;line-height:1.35;min-height:44px;flex-wrap:wrap}
+.settings-body .settings-field-label{font-size:13px;font-weight:600;margin:0 0 10px}
