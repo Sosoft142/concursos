@@ -61,6 +61,7 @@ app.cgRender = function () {
   if (app.edOpen.cor === undefined) app.edOpen.cor = true;
   if (app.edOpen.some === undefined) app.edOpen.some = true;
   var h = app.modalHead('Configurações', 'i23', 'cgFechar()') + '<div class="modal-b">';
+  h += app.installPanel.html();
   h += app.edNota('O que você escolher aqui vale para este aparelho e vai junto na sincronização. Nada some de verdade: esconder uma seção só tira ela da tela.');
   var c = '<div class="cor-grade">';
   app.ACENTOS.forEach(function (a) {
