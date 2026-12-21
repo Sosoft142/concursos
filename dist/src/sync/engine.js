@@ -1,14 +1,14 @@
 import { app } from '../state.js';
 import {isFullSnapshot,validateSnapshot} from '../snapshots.js';
 
-let connectionEpoch = 0;
+let connectionEpoch = 0, syncChecked=false, syncConnectError=false;
 function contentRevision() {return JSON.stringify([app.S.t,app.S.qzl,app.S.cy,app.S.fc,app.DADOS]);}
 function revision() {return {at:app.dataUpdatedAt,content:contentRevision()};}
 function changed(before) {return before.at!==app.dataUpdatedAt||before.content!==contentRevision();}
 function current(operation) {return operation.epoch===connectionEpoch&&operation.token===app.syncToken;}
 function begin() {
   if(app.syncBusy)return null;
-  clearTimeout(app.syncTimer);app.syncTimer=null;app.syncBusy=true;app.renderPill();
+  clearTimeout(app.syncTimer);app.syncTimer=null;syncChecked=false;app.syncBusy=true;app.renderPill();
   return {epoch:connectionEpoch,token:app.syncToken,gist:app.gistId,revision:revision()};
 }
 function finish(operation) {if(current(operation)){app.syncBusy=false;app.renderPill();app.syncModalMsg();}}
@@ -41,6 +41,7 @@ app.gistDesc = function () {
   return 'Organizador de Concursos — progresso e concursos sincronizados';
 };
 app.loadSync = function () {
+  syncChecked=false;syncConnectError=false;
   try {
     var o = JSON.parse(localStorage.getItem(app.SYNC_KEY) || '{}');
     app.syncToken = o.token || '';
@@ -62,7 +63,7 @@ app.saveSync = function () {
   } catch (e) {}
 };
 app.esqueceSync = function () {
-  connectionEpoch++;clearTimeout(app.syncTimer);app.syncTimer=null;app.syncBusy=false;
+  connectionEpoch++;clearTimeout(app.syncTimer);app.syncTimer=null;app.syncBusy=false;syncChecked=false;syncConnectError=false;
   app.syncToken = '';
   app.gistId = '';
   app.lastSyncedAt = '';
@@ -139,7 +140,7 @@ app.aplicarRemoto = function (value) {
   return true;
 };
 app.syncFalhou = function (error) {
-  app.syncState='erro';app.syncMsg=error?.message||'Falha ao sincronizar.';app.syncBusy=false;
+  app.syncState='erro';app.syncMsg=error?.message||'Falha ao sincronizar.';app.syncBusy=false;syncChecked=false;
   app.renderPill();app.syncModalMsg();
 };
 app.syncEnviar = async function (force=false) {
@@ -163,7 +164,7 @@ app.syncEnviar = async function (force=false) {
     const before=revision(),body=app.corpoDoGist();
     const sentAt=JSON.parse(body.files[app.GIST_FILE].content).updatedAt;
     await app.gh('/gists/'+operation.gist,{method:'PATCH',body});if(!current(operation))return;
-    app.lastSyncedAt=sentAt;app.syncAt=app.nowISO();app.syncState='on';app.syncMsg='';app.saveSync();
+    app.lastSyncedAt=sentAt;app.syncAt=app.nowISO();app.syncState='on';app.syncMsg='';syncChecked=true;app.saveSync();
     finish(operation);
     if(changed(before))app.agendarSync();
   } catch(error) {if(current(operation))app.syncFalhou(error);}
@@ -176,14 +177,14 @@ app.syncBaixar = async function () {
     const gist=await app.gh('/gists/'+operation.gist);if(!current(operation))return;
     const remote=await remoteFrom(gist);if(!current(operation))return;
     if(changed(operation.revision)||hasDraft()) {conflict('Há alterações feitas neste aparelho durante a consulta à nuvem. Nenhum dado foi substituído. Confira seu backup antes de escolher uma versão.');return;}
-    app.aplicarRemoto(remote);app.syncState='on';app.syncMsg='';
+    app.aplicarRemoto(remote);app.syncState='on';app.syncMsg='';syncChecked=true;
     renderRemote();if(document.getElementById('sync-msg'))app.abrirSync();
   } catch(error) {if(current(operation))app.syncFalhou(error);}
   finally {finish(operation);}
 };
 app.agendarSync = function () {
   if(!['on','erro'].includes(app.syncState)||!app.syncToken||!app.gistId||app.arranqueDuvidoso||app.arranqueCorrompido)return;
-  clearTimeout(app.syncTimer);
+  clearTimeout(app.syncTimer);syncChecked=false;
   app.syncTimer=setTimeout(()=>{app.syncTimer=null;app.syncEnviar(false);},2500);
   app.renderPill();
 };
@@ -199,10 +200,10 @@ app.syncAoAbrir = async function () {
     const remoteChanged=!app.lastSyncedAt||remoteAt!==app.lastSyncedAt;
     if(remoteChanged&&(localChanged||changed(operation.revision)||hasDraft())&&!app.arranqueCorrompido) {conflict();return;}
     if(remoteChanged||app.arranqueCorrompido) {
-      app.aplicarRemoto(remote);app.syncState='on';app.syncMsg='';renderRemote();return;
+      app.aplicarRemoto(remote);app.syncState='on';app.syncMsg='';syncChecked=true;renderRemote();return;
     }
     if(localChanged) {finish(operation);return await app.syncEnviar(false);}
-    app.syncState='on';app.syncMsg='';app.syncAt=app.nowISO();app.saveSync();
+    app.syncState='on';app.syncMsg='';app.syncAt=app.nowISO();syncChecked=true;app.saveSync();
   } catch(error) {if(current(operation))app.syncFalhou(error);}
   finally {finish(operation);}
 };
@@ -210,7 +211,7 @@ app.syncConectar = async function () {
   if(app.syncBusy)return;
   const token=String(document.getElementById('sync-token')?.value||'').trim();
   if(!token) {app.syncMsg='Cole o token do GitHub para conectar.';app.syncModalMsg();return;}
-  connectionEpoch++;app.syncToken=token;app.syncMsg='';
+  connectionEpoch++;app.syncToken=token;app.syncMsg='';syncConnectError=false;
   const operation=begin();app.syncModalMsg();
   try {
     let page=1,list=await app.gh('/gists?per_page=100');if(!current(operation))return;
@@ -238,22 +239,23 @@ app.syncConectar = async function () {
       if(!changed(before)) {app.dataUpdatedAt=sentAt;app.S.at=sentAt;app.saveS({noStamp:true,noSync:true});}
       app.saveSync();app.syncMsg='Conectado! A cópia deste aparelho foi enviada.';
     }
-    app.syncState='on';finish(operation);app.abrirSync();
+    app.syncState='on';syncChecked=true;finish(operation);app.abrirSync();
     if(app.dataUpdatedAt!==app.lastSyncedAt)app.agendarSync();
   } catch(error) {
-    if(current(operation)) {app.esqueceSync();app.syncMsg=error?.message||'Falha ao conectar.';app.renderPill();app.syncModalMsg();}
+    if(current(operation)) {app.esqueceSync();syncConnectError=true;app.syncMsg=error?.message||'Falha ao conectar.';app.renderPill();app.syncModalMsg();}
   } finally {finish(operation);}
 };
 /* ---------- pílula no cabeçalho ---------- */
 app.renderPill = function () {
   var p = document.getElementById('syncPill');
   if (!p) return;
-  p.className = 'sync-pill' + (app.syncBusy ? ' busy' : app.syncState === 'on' ? ' on' : app.syncState === 'conflito' ? ' conflito' : app.syncState === 'erro' ? ' erro' : '');
-  var l = p.querySelector('.slbl');
-  const status = app.syncBusy ? 'Sincronizando…' : app.syncState === 'on' ? (app.dataUpdatedAt && app.dataUpdatedAt !== app.lastSyncedAt ? 'Alterações pendentes' : 'Sincronizado') : app.syncState === 'conflito' ? 'Conflito' : app.syncState === 'erro' ? 'Erro' : 'Sincronizar';
-  if (l) l.textContent = status;
-  p.setAttribute('aria-label', 'Sincronização: ' + status);
-  p.setAttribute('title', app.syncMsg || (app.syncState === 'on' ? 'Última sincronização: ' + (app.syncAt ? new Date(app.syncAt).toLocaleString('pt-BR') : '—') : 'Sincronizar entre aparelhos'));
+  const connected=!!(app.syncToken&&app.gistId);
+  const kind=app.persistOk===false||app.arranqueCorrompido||syncConnectError||app.syncState==='erro'||app.syncState==='conflito'?'error':app.syncBusy?'syncing':!connected?'local':app.syncTimer||!syncChecked||app.dataUpdatedAt!==app.lastSyncedAt?'pending':'confirmed';
+  const detail=app.persistOk===false||app.arranqueCorrompido?'Não foi possível salvar neste aparelho. Exporte uma cópia.':kind==='error'?(app.syncMsg||'Confira a sincronização.'):kind==='local'?'Conecte para usar os mesmos dados nos seus aparelhos.':kind==='pending'?'Alterações aguardam envio ou conferência.':kind==='syncing'?'Conferindo a nuvem.':'A cópia deste aparelho foi conferida.';
+    var label = ({local:'Não conectado',pending:'Envio pendente',syncing:'Sincronizando',confirmed:'Sincronizado',error:'Sincronização não confirmada'})[kind];
+    p.dataset.syncState=kind;
+    p.setAttribute('aria-busy',String(kind==='syncing'));
+    p.setAttribute('aria-label',label+'. '+detail+' Abrir sincronização.');
 };
 app.syncModalMsg = function () {
   var el = document.getElementById('sync-msg');

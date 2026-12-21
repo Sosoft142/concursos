@@ -86,9 +86,6 @@
 <p id="brandSub">Preparação para concursos públicos</p>
 </div>
 </div>
-<div class="hdr-acts">
-<button class="sync-pill" id="syncPill" onclick="abrirSync()" title="Sincronização entre aparelhos"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i31"/></svg><span class="slbl">Sincronizar</span></button>
-</div>
 <div class="tabs" role="tablist" aria-label="Áreas">
 <button class="tab" role="tab" aria-selected="true" aria-controls="view-concursos" id="tab-concursos" onclick="showView('concursos')">
 <span class="tab-symbol"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i36"/></svg></span>
@@ -103,6 +100,7 @@ Estudos
 Comparar
 </button>
 </div>
+<div class="hdr-acts retomar-header-tools"><button type="button" class="retomar-sync-trigger" id="syncPill" onclick="abrirSync()" data-sync-state="local" aria-label="Não conectado. Conecte para usar os mesmos dados nos seus aparelhos. Abrir sincronização." aria-busy="false" aria-haspopup="dialog" aria-controls="modal-root"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .3-8A5.5 5.5 0 0 0 6.6 9a4.5 4.5 0 0 0 .4 9Z"/></svg></button><button type="button" class="retomar-settings-trigger" onclick="edConfig()" aria-label="Configurações" title="Configurações"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-.5 2.5-1.4.8-2.4-.8-2.4 4.2 1.9 1.7v1.6l-1.9 1.7 2.4 4.2 2.4-.8 1.4.8L9 21h6l.5-2.5 1.4-.8 2.4.8 2.4-4.2-1.9-1.7v-1.6l1.9-1.7-2.4-4.2-2.4.8-1.4-.8L15 3Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
 </div>
 </header>
 <main class="wrap" id="main-content">
