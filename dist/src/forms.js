@@ -17,6 +17,8 @@ app.modalAbrir = function (html, fechavel) {
   if (corpo) corpo.scrollTop = antesT && depois && antesT === depois.textContent ? antesS : 0;
   var m = r.querySelector('.modal');
   if (m) setTimeout(function () {
+    // Do not steal focus from a field reached while the modal was appearing.
+    if (!m.isConnected || m.contains(document.activeElement)) return;
     m.focus({
       preventScroll: true
     });
@@ -704,7 +706,7 @@ app.ccExportar = function (id) {
   var txt = JSON.stringify(copia, null, 1);
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(txt).then(function () {
-      alert('Ficha de “' + app.semFmt(c.titulo) + '” copiada.\n\nDá para colar em outro aparelho pelo botão “Colar um concurso pronto”.');
+      globalThis.RetomarSuite.notify('Ficha de “' + app.semFmt(c.titulo) + '” copiada. Use “Colar um concurso pronto” no outro aparelho.');
     }, function () {
       app.bkModal(txt);
     });

@@ -51,9 +51,39 @@ try{
   await dialog.waitFor({state:'visible'});
   await dialog.locator('.suite-sync-status').waitFor({state:'visible'});
   assert.ok(await dialog.getByText(/sincroniza|token|github/i).count()>0,'painel errado');
+  // Etapa 2: geometria/foco no painel real, sem inserir credenciais nem alterar dados.
+  const panel=dialog;
+  const actual=await panel.evaluate(e=>({radius:getComputedStyle(e).borderTopLeftRadius,box:e.getBoundingClientRect().toJSON()}));
+  assert.equal(actual.radius,'20px');
+  assert.ok(actual.box.left>=-1&&actual.box.right<=width+1,'Janela fora da tela');
+  const heading=panel.locator('.modal-head h2,.modal-h h3,.sync-header h2').first();
+  assert.equal(await heading.evaluate(e=>getComputedStyle(e).fontSize),'20px');
+  const token=panel.locator('input[type=password]').first();
+  await token.waitFor({state:'visible'});
+  await token.focus();
+  await page.waitForTimeout(60);
+  assert.ok(await token.evaluate(e=>e===document.activeElement),'janela não pode roubar o foco do campo');
+  const geometry=await token.evaluate(e=>({radius:getComputedStyle(e).borderRadius,height:e.getBoundingClientRect().height,shadow:getComputedStyle(e).boxShadow,right:e.getBoundingClientRect().right}));
+  assert.equal(geometry.radius,'12px');
+  assert.ok(geometry.height>=45.5&&geometry.right<=width+1);
+  assert.notEqual(geometry.shadow,'none','campo precisa feedback visual de foco');
+  const close=panel.locator('.modal-head .icon-btn,.modal-h .icon-btn,.sync-close').first();
+  assert.ok((await close.boundingBox()).height>=43.5,'área de toque insuficiente');
+  await token.blur();
+
   await mkdir('qa/sync-header-output',{recursive:true});
   await page.screenshot({path:'qa/sync-header-output/'+width+'.png',fullPage:false});
   console.log('PASS: '+width+'px, ícone, cor, dimensão, posição e painel');
+  // O novo aviso não usa alert e não interpreta texto como HTML.
+  await page.evaluate(()=>RetomarSuite.notify('Teste <texto>'));
+  const notification=page.locator('#suite-notification');
+  await notification.waitFor({state:'visible'});
+  assert.equal(await notification.textContent(),'Teste <texto>');
+  const style=await notification.evaluate(e=>({background:getComputedStyle(e).backgroundColor,border:getComputedStyle(e).borderRadius,box:e.getBoundingClientRect().toJSON()}));
+  assert.equal(style.background,'rgba(26, 48, 62, 0.95)');
+  assert.equal(style.border,'13px');
+  assert.ok(style.box.left>=0&&style.box.right<=width+1);
+  await notification.screenshot({path:'qa/sync-header-output/notification-'+width+'.png'});
   await context.close();
  }
 }finally{await browser.close();await new Promise(r=>server.close(r));}
