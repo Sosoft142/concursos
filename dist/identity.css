@@ -243,3 +243,8 @@ h1, h2, h3, h4 { letter-spacing: -.035em; }
 .top-inner>.hdr-acts.retomar-header-tools{margin-left:0;gap:5px}
 @media(max-width:650px){.top-inner>.hdr-acts.retomar-header-tools{gap:2px}}
 @media(max-width:350px){.top-inner>.hdr-acts.retomar-header-tools{gap:0}.top-inner{gap:6px}}
+
+/* Cabeçalho: identidade, atalhos e navegação em linhas distintas. */
+.top-inner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"menu brand tools" "apps apps apps" "tabs tabs tabs";row-gap:6px;column-gap:8px}
+.top-inner>#navToggle{grid-area:menu}.top-inner>.brand{grid-area:brand;margin:0}.top-inner>.hdr-acts{grid-area:tools;justify-self:end}.top-inner>nav.app-shortcuts{grid-area:apps;margin-bottom:0}.top-inner>.tabs{grid-area:tabs;justify-self:start}
+@media(max-width:700px){.top-inner>nav.app-shortcuts{justify-self:center;margin-inline:0}.top-inner>.tabs{justify-self:stretch}}

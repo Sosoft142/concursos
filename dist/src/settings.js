@@ -60,7 +60,7 @@ app.cgRender = function () {
      edOpen na hora em que constrói */
   if (app.edOpen.cor === undefined) app.edOpen.cor = true;
   if (app.edOpen.some === undefined) app.edOpen.some = true;
-  var h = app.modalHead('Configurações', 'i23', 'cgFechar()') + '<div class="modal-b settings-body">';
+  var h = app.modalHead('Configurações', 'i23', 'cgFechar()') + '<div class="modal-b settings-body suite-settings">';
   h += app.installPanel.html();
   h += app.edNota('A cor muda na prévia. Salve para aplicar as configurações e incluí-las na sincronização.');
   var c = '<p class="settings-field-label">Cor de destaque</p><div class="cor-grade">';
@@ -78,6 +78,7 @@ app.cgRender = function () {
     return app.CG.oculto[s.id];
   }).length;
   h += app.edSec('some', 'Seções exibidas', n ? n + ' escondida' + (n > 1 ? 's' : '') : 'tudo visível', o);
+  h += '<h3 class="settings-group-title">Dados e sincronização</h3><button type="button" class="btn ghost" onclick="cgCancelar();abrirSync()">Gerenciar conexão</button>';
   h += '</div><div class="modal-f"><span class="sp"></span>' + '<button class="btn ghost" onclick="cgCancelar()">Cancelar</button>' + '<button class="btn primary" onclick="cgSalvar()">' + app.ic('i32') + 'Salvar</button></div>';
   app.modalAbrir(h, false);
 };
