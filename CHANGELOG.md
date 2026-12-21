@@ -1,5 +1,9 @@
 # Histórico
 
+## 0.35.7 — 21/12/2026
+
+- Padronização de botões, campos, janelas de edição, menus e aviso breve de cópia com a suíte Retomar; sem alteração dos dados ou da sincronização.
+
 ## 0.35.0 — 12/11/2026
 
 - Preparação direcionada ao IBGE Recenseador: próxima sessão e progresso semanal na tela inicial; cronograma no início de Estudos e acesso direto no menu.
