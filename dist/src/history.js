@@ -1,4 +1,5 @@
 import { app } from './state.js';
+import '../suite-ui.js';
 
 export function initializeHistory() {
   let navigating = false;
@@ -21,9 +22,11 @@ export function initializeHistory() {
   const closeModal = app.modalFechar;
   app.modalFechar = function () {
     const wasOpen = !!modal();
-    closeModal();
+    const result=closeModal();
+    if(result===false||modal())return false;
     if (wasOpen && !navigating && history.state?.concursos && history.state.modal) history.back();
-    if (returnFocus?.isConnected) returnFocus.focus({preventScroll: true});
+    if(returnFocus)globalThis.RetomarSuite.restoreUIFocus(returnFocus);
+    returnFocus=null;return result;
   };
   const showView = app.showView;
   app.showView = function (name) {

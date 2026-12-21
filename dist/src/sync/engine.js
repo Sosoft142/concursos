@@ -226,7 +226,9 @@ app.syncConectar = async function () {
   if(app.syncBusy)return;
   const token=String(document.getElementById('sync-token')?.value||'').trim();
   if(!token) {app.syncMsg='Cole o token do GitHub para conectar.';app.syncModalMsg();return;}
-  cloudKey.set(document.getElementById('sync-original')?.value||'');
+  const originalField=document.getElementById('sync-original'),tokenField=document.getElementById('sync-token');
+  cloudKey.set(originalField?.value||'');
+  if(originalField)originalField.value='';if(tokenField)tokenField.value='';
   connectionEpoch++;app.syncToken=token;app.syncMsg='';syncConnectError=false;
   const operation=begin();app.syncModalMsg();
   try {

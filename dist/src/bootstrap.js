@@ -2,7 +2,7 @@ import { app } from './state.js';
 import { ACCENTS, ACCENT_TEXT } from './appearance.js';
 
 export function start() {
-  app.APP_VERSAO = '0.35.10';
+  app.APP_VERSAO = '0.35.11';
   app.SEED = {
     materias: [{
       id: 'lp',
@@ -357,32 +357,10 @@ export function start() {
   }];
   app.notaTimer = null;
   app.modalFechavel = true;
-  /* o foco fica preso dentro do modal enquanto ele estiver aberto */
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Tab') return;
-    var m = document.querySelector('#modal-root .modal');
-    if (!m) return;
-    var f = [].slice.call(m.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select,textarea')).filter(function (x) {
-      return x.offsetParent !== null;
-    });
-    if (!f.length) return;
-    var pri = f[0],
-      ult = f[f.length - 1];
-    if (!m.contains(document.activeElement)) {
-      e.preventDefault();
-      pri.focus();
-      return;
-    }
-    if (e.shiftKey && document.activeElement === pri) {
-      e.preventDefault();
-      ult.focus();
-    } else if (!e.shiftKey && document.activeElement === ult) {
-      e.preventDefault();
-      pri.focus();
-    }
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && app.modalFechavel) app.modalFechar();
+  /* O mesmo percurso inclui opções recolhíveis, grupos de rádio e campos habilitados. */
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Tab')globalThis.RetomarSuite.trapDialogTab(e,document.querySelector('#modal-root .modal'));
+    if(e.key==='Escape')app.modalPedirFechar();
   });
   app.ED = null;
   app.EDnovo = false;

@@ -1,5 +1,9 @@
 # Histórico
 
+## 0.35.11 — 21/12/2026
+
+- Padroniza foco, navegação por teclado, nomes de janelas e fechamento com proteção de rascunhos.
+
 ## 0.35.10 — 21/12/2026
 
 - Mantém a versão mostrada na interface alinhada com a versão do cache e verifica essa correspondência automaticamente.

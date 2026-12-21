@@ -1,4 +1,5 @@
 import { app } from './state.js';
+import '../suite-ui.js';
 
 app.modalAbrir = function (html, fechavel) {
   var r = document.getElementById('modal-root');
@@ -16,6 +17,7 @@ app.modalAbrir = function (html, fechavel) {
     corpo = r.querySelector('.modal-b');
   if (corpo) corpo.scrollTop = antesT && depois && antesT === depois.textContent ? antesS : 0;
   var m = r.querySelector('.modal');
+  globalThis.RetomarSuite.labelDialog(m);
   if (m) setTimeout(function () {
     // Do not steal focus from a field reached while the modal was appearing.
     if (!m.isConnected || m.contains(document.activeElement)) return;
@@ -26,11 +28,18 @@ app.modalAbrir = function (html, fechavel) {
 };
 app.modalFechar = function () {
   var r = document.getElementById('modal-root');
+  if (!globalThis.RetomarSuite.confirmCredentialDiscard(r)) return false;
   if (r) r.innerHTML = '';
   app.travarRolagem();
 };
 app.modalFundo = function (ev) {
-  if (ev.target && ev.target.classList.contains('modal-bd')) app.modalFechar();
+  if (ev.target && ev.target.classList.contains('modal-bd')) app.modalPedirFechar();
+};
+app.modalPedirFechar = function () {
+  const m=document.querySelector('#modal-root .modal');
+  if(!m)return;
+  const close=m.querySelector('.modal-h button[aria-label="Fechar"]');
+  if(close)close.click();else if(app.modalFechavel)app.modalFechar();
 };
 app.modalHead = function (titulo, icone, fechar) {
   return '<div class="modal-h"><span class="pn-ic" style="width:34px;height:34px;border-radius:3px">' + app.ic(icone || 'i28') + '</span><h3>' + app.tx(titulo) + '</h3>' + '<button class="icon-btn" onclick="' + (fechar || 'edFechar()') + '" aria-label="Fechar">' + app.ic('i43') + '</button></div>';
