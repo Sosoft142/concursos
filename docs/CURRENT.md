@@ -1,9 +1,10 @@
 # Estado atual — Concursos
 
+- Revisão da suíte: busca todas as páginas de Gists; token atual e chave original separados; estado confirmado somente após verificação.
 - Etapa 2 da suíte: controles, formulários, janelas, menu e aviso de cópia seguem a referência Retomar; cores e fluxos próprios são preservados.
 - Cabeçalho: nuvem no padrão Retomar, com estados reais e configurações ao lado.
 
-- Versão: **0.35.7**. Produção: https://sosoft142.github.io/concursos/.
+- Versão: **0.35.9**. Produção: https://sosoft142.github.io/concursos/.
 - Atalhos superiores com fundo branco no símbolo do Retomar e resposta visual ao toque.
 - Repositório: `Sosoft142/concursos`, branch principal `main`.
 - PWA sem framework ou bundler; fonte pública em `dist/`, com módulos ES e CSS separado. Organização inspirada no Retomar.

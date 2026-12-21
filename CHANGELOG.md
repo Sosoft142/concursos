@@ -1,5 +1,10 @@
 # Histórico
 
+## 0.35.9 — 21/12/2026
+
+- Corrige a leitura de estados de sincronização, pesquisa todas as páginas de Gists e separa a chave de recuperação do token de acesso.
+- Ajustes de instalação, mensagens e estilos compartilhados.
+
 ## 0.35.8 — 21/12/2026
 
 - Etapa 3 da suíte Retomar: superfícies, cartões, hierarquia, espaçamentos e painel de aparência harmonizados, preservando as cores de concursos e áreas.
