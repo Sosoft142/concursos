@@ -61,6 +61,8 @@ try{
   const token=panel.locator('input[type=password]').first();
   await token.waitFor({state:'visible'});
   await token.focus();
+  await page.waitForTimeout(60);
+  assert.ok(await token.evaluate(e=>e===document.activeElement),'janela não pode roubar o foco do campo');
   const geometry=await token.evaluate(e=>({radius:getComputedStyle(e).borderRadius,height:e.getBoundingClientRect().height,shadow:getComputedStyle(e).boxShadow,right:e.getBoundingClientRect().right}));
   assert.equal(geometry.radius,'12px');
   assert.ok(geometry.height>=45.5&&geometry.right<=width+1);

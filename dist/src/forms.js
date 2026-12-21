@@ -17,6 +17,8 @@ app.modalAbrir = function (html, fechavel) {
   if (corpo) corpo.scrollTop = antesT && depois && antesT === depois.textContent ? antesS : 0;
   var m = r.querySelector('.modal');
   if (m) setTimeout(function () {
+    // Do not steal focus from a field reached while the modal was appearing.
+    if (!m.isConnected || m.contains(document.activeElement)) return;
     m.focus({
       preventScroll: true
     });
