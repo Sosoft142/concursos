@@ -1,5 +1,9 @@
 # Histórico
 
+## 0.35.8 — 21/12/2026
+
+- Etapa 3 da suíte Retomar: superfícies, cartões, hierarquia, espaçamentos e painel de aparência harmonizados, preservando as cores de concursos e áreas.
+
 ## 0.35.7 — 21/12/2026
 
 - Padronização de botões, campos, janelas de edição, menus e aviso breve de cópia com a suíte Retomar; sem alteração dos dados ou da sincronização.

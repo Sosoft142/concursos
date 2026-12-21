@@ -20,6 +20,7 @@ try{
   await context.route('**/*',route=>route.request().url().startsWith(origin)||route.request().url().startsWith('data:')?route.continue():route.abort());
   const page=await context.newPage();page.on('dialog',d=>d.dismiss());
   await page.goto(origin,{waitUntil:'domcontentloaded'});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'página com rolagem lateral');
   const cloud=page.locator('.retomar-sync-trigger'),gear=page.locator('.retomar-settings-trigger');
   await cloud.waitFor({state:'visible'});await gear.waitFor({state:'visible'});
   await page.waitForFunction(()=>document.querySelector('.retomar-sync-trigger')?.getAttribute('aria-label')?.includes('Abrir sincronização.'));
@@ -84,6 +85,23 @@ try{
   assert.equal(style.border,'13px');
   assert.ok(style.box.left>=0&&style.box.right<=width+1);
   await notification.screenshot({path:'qa/sync-header-output/notification-'+width+'.png'});
+  await close.click();await dialog.waitFor({state:'hidden'});
+  await gear.click();await page.locator('.modal.suite-settings').waitFor({state:'visible'});
+  // Etapa 3: aparência na janela/página real, sem modificar configurações.
+  const appearance=page.locator('#eds-cor');
+  await appearance.waitFor({state:'visible'});
+  assert.equal(await appearance.evaluate(e=>getComputedStyle(e).borderTopLeftRadius),'16px');
+  const choices=appearance.locator('.cor-op');
+  assert.ok(await choices.count()>0,'controles de aparência ausentes');
+  for(const choice of await choices.all()){
+   const b=await choice.boundingBox();
+   assert.ok(b&&b.x>=-1&&b.x+b.width<=width+1,'opção de aparência fora da tela');
+   assert.ok(b.height>=43.5,'opção de aparência pequena demais');
+  }
+  await appearance.scrollIntoViewIfNeeded();
+  await page.screenshot({path:'qa/sync-header-output/appearance-'+width+'.png',animations:'disabled'});
+  console.log('PASS: '+width+'px, grupo de aparência e opções');
+
   await context.close();
  }
 }finally{await browser.close();await new Promise(r=>server.close(r));}
