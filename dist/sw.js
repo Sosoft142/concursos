@@ -41,6 +41,7 @@ const ASSETS = [
   "./src/state.js",
   "./src/study.js",
   "./src/sync/engine.js",
+  "./suite-sync.js",
   "./suite-ui.css",
   "./suite-ui.js"
 ];
