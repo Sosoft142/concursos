@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Organizador de Concursos · V0.35.11 -->
+<!-- Organizador de Concursos · V0.35.12 -->
 <html data-suite-components="concursos" lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -128,8 +128,9 @@ Comparar
 <div class="card bemvindo" id="bemvindo" hidden></div>
 <div class="list-heading"><h2 id="meus-concursos"><span class="heading-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i36"/></svg></span>Meus concursos</h2><button class="btn primary" onclick="edNovo()"><svg viewBox="0 0 24 24"><use href="#i30"/></svg>Adicionar</button></div>
 <div class="contest-toolbar" id="contest-toolbar" hidden>
-<label class="search-field"><svg viewBox="0 0 24 24"><use href="#i1"/></svg><input type="search" id="contest-search" aria-label="Buscar concursos" placeholder="Buscar concursos" autocomplete="off"/></label>
-<select id="contest-filter" aria-label="Filtrar concursos"><option value="all">Todos</option><option value="registered">Inscritos</option><option value="watching">De olho</option></select><span id="contest-count" role="status" aria-live="polite"></span></div>
+<div class="search-field suite-list-search" role="search"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i1"/></svg><input type="search" id="contest-search" aria-label="Buscar concursos" placeholder="Buscar concursos" autocomplete="off"/><button type="button" id="contest-clear-search" class="suite-list-clear-button" aria-label="Limpar busca" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<select id="contest-filter" class="suite-list-control" aria-label="Filtrar concursos"><option value="all">Todos</option><option value="registered">Inscritos</option><option value="watching">De olho</option></select></div>
+<div id="contest-summary" class="suite-list-summary" hidden><span id="contest-count" role="status" aria-live="polite"></span><button type="button" class="btn ghost sm suite-list-reset" data-contest-action="clearFilters">Limpar filtros</button></div>
 <div class="grid" id="cc-list" style="margin-bottom:14px"></div>
 <div class="cc-io">
 <button class="btn ghost sm" onclick="ccImportar()"><svg viewBox="0 0 24 24"><use href="#i38"/></svg>Importar concurso</button>
