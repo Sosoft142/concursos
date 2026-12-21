@@ -1,5 +1,9 @@
 # Histórico
 
+## 0.35.10 — 21/12/2026
+
+- Mantém a versão mostrada na interface alinhada com a versão do cache e verifica essa correspondência automaticamente.
+
 ## 0.35.9 — 21/12/2026
 
 - Corrige a leitura de estados de sincronização, pesquisa todas as páginas de Gists e separa a chave de recuperação do token de acesso.
