@@ -1,7 +1,9 @@
 import { app } from '../state.js';
 import '../../suite-sync.js';
+import '../../suite-ui.js';
 import {isFullSnapshot,validateSnapshot} from '../snapshots.js';
 
+const cloudKey=globalThis.RetomarSuite.createRecoveryKey("concursos");
 let connectionEpoch = 0, syncChecked=false, syncConnectError=false;
 function contentRevision() {return JSON.stringify([app.S.t,app.S.qzl,app.S.cy,app.S.fc,app.DADOS]);}
 function revision() {return {at:app.dataUpdatedAt,content:contentRevision()};}
@@ -64,6 +66,7 @@ app.saveSync = function () {
   } catch (e) {}
 };
 app.esqueceSync = function () {
+  cloudKey.clear();
   connectionEpoch++;clearTimeout(app.syncTimer);app.syncTimer=null;app.syncBusy=false;syncChecked=false;syncConnectError=false;
   app.syncToken = '';
   app.gistId = '';
@@ -99,7 +102,7 @@ function ghRaw(caminho, opts, token) {
   });
 }
 let protectedTransport;
-function transport(){return protectedTransport||(protectedTransport=globalThis.RetomarSuite.createProtectedTransport({legacyFile:app.GIST_FILE,raw:ghRaw,getToken:()=>app.syncToken,validate:p=>{validateSnapshot(p,{complete:true});return true}}));}
+function transport(){return protectedTransport||(protectedTransport=globalThis.RetomarSuite.createProtectedTransport({legacyFile:app.GIST_FILE,raw:ghRaw,getToken:()=>app.syncToken,getSecret:()=>cloudKey.get()||app.syncToken,validate:p=>{validateSnapshot(p,{complete:true});return true}}));}
 app.gh=(path,opts)=>transport().request(path,opts||{});
 app.protegerSync=async function(){
  if(app.syncBusy||!syncChecked||app.dataUpdatedAt!==app.lastSyncedAt||hasDraft()||app.persistOk===false||!app.gistId)return;
@@ -223,24 +226,19 @@ app.syncConectar = async function () {
   if(app.syncBusy)return;
   const token=String(document.getElementById('sync-token')?.value||'').trim();
   if(!token) {app.syncMsg='Cole o token do GitHub para conectar.';app.syncModalMsg();return;}
+  cloudKey.set(document.getElementById('sync-original')?.value||'');
   connectionEpoch++;app.syncToken=token;app.syncMsg='';syncConnectError=false;
   const operation=begin();app.syncModalMsg();
   try {
-    let page=1,list=await app.gh('/gists?per_page=100');if(!current(operation))return;
-    let found=(list||[]).find(gist=>gist.files?.[app.GIST_FILE]);
-    while(!found&&list.length===100){
-      if(++page>100)throw new Error('Não consegui conferir todos os arquivos da conta. Nenhuma cópia nova foi criada.');
-      list=await app.gh('/gists?per_page=100&page='+page);if(!current(operation))return;
-      found=list.find(gist=>gist.files?.[app.GIST_FILE]);
-    }
-    if(found) {
+    const foundId=await transport().findExisting(path=>app.gh(path));if(!current(operation))return;
+    if(foundId) {
       // The listing contains file metadata, not the complete backup content.
-      const gist=await app.gh('/gists/'+found.id);if(!current(operation))return;
+      const gist=await app.gh('/gists/'+foundId);if(!current(operation))return;
       const remote=await remoteFrom(gist);if(!current(operation))return;
-      app.gistId=found.id;app.lastSyncedAt='';app.saveSync();
+      app.gistId=foundId;app.lastSyncedAt='';app.saveSync();
       if(changed(operation.revision)||hasDraft()) {conflict();return;}
       if(!confirm('Achei uma cópia deste organizador na sua conta do GitHub.\n\nVou baixá-la por cima do que está neste aparelho. Continuar?\n\nCancele e use Copiar backup antes se tiver algo aqui que não está na nuvem.')) {app.esqueceSync();return;}
-      app.aplicarRemoto(remote);app.gistId=found.id;app.saveSync();renderRemote();
+      app.aplicarRemoto(remote);app.gistId=foundId;app.saveSync();renderRemote();
       app.syncMsg='Conectado! Os dados da nuvem foram baixados para este aparelho.';
     } else {
       if(app.arranqueDuvidoso||app.arranqueCorrompido)throw new Error('Recupere os dados deste aparelho antes de criar uma cópia na nuvem.');
@@ -270,21 +268,22 @@ app.renderPill = function () {
     p.setAttribute('aria-label',label+'. '+detail+' Abrir sincronização.');
 };
 app.syncModalMsg = function () {
+  var time=document.getElementById('sync-confirmation-time');if(time)time.textContent=app.syncAt?'Última sincronização: '+new Date(app.syncAt).toLocaleString('pt-BR'):'Ainda não sincronizado';
   var el = document.getElementById('sync-msg');
   if (!el) return;
   if (!app.syncMsg) {
     el.innerHTML = '';
     return;
   }
-  var cls = app.syncState === 'erro' ? 'err' : app.syncState === 'conflito' ? 'warn' : 'ok';
+  var cls = app.syncState === 'erro'||syncConnectError ? 'err' : app.syncState === 'conflito' ? 'warn' : 'ok';
   el.innerHTML = '<div class="sync-msg ' + cls + '">' + app.tx(app.syncMsg) + '</div>';
 };
 app.abrirSync = function () {
   var h = app.modalHead('Sincronizar entre aparelhos', 'i31', 'modalFechar()') + '<div class="modal-b"><div id="sync-msg"></div>';
   if (app.syncState === 'off') {
-    h += '<p style="font-size:.88rem;color:var(--muted);margin-bottom:14px">O organizador guarda tudo <b>neste</b> aparelho. Para abrir no celular e no computador com o mesmo progresso, ele grava uma cópia particular num <b>Gist secreto</b> da sua conta do GitHub — igual ao seu tracker de leituras.</p>' + '<div class="sync-step"><span class="sn">1</span><span>Entre em <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">github.com/settings/tokens</a> e clique em <b>Generate new token</b>.</span></div>' + '<div class="sync-step"><span class="sn">2</span><span>Em <b>Account permissions → Gists</b>, escolha <b>Read and write</b>. Pode deixar o resto como está.</span></div>' + '<div class="sync-step"><span class="sn">3</span><span>Gere, copie o token (começa com <b>github_pat_</b>) e cole aqui embaixo.</span></div>' + '<div class="fld" style="margin-top:16px"><label for="sync-token">Token do GitHub</label><input type="password" id="sync-token" placeholder="github_pat_…" autocomplete="off" spellcheck="false"/><p class="hint">O token fica salvo <b>só neste aparelho</b> — nunca entra no backup nem no arquivo HTML.</p></div>' + '</div><div class="modal-f"><span class="sp"></span><button class="btn ghost" onclick="modalFechar()">Agora não</button><button class="btn primary" onclick="syncConectar()">' + app.ic('i31') + 'Conectar</button></div>';
+    h += '<p style="font-size:.88rem;color:var(--muted);margin-bottom:14px">O organizador guarda tudo <b>neste</b> aparelho. Para abrir no celular e no computador com o mesmo progresso, ele grava uma cópia particular num <b>Gist secreto</b> da sua conta do GitHub — igual ao seu tracker de leituras.</p>' + '<details class="suite-recovery"><summary>Como criar o token</summary><p>Em <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">Configurações do GitHub</a>, crie um token com acesso de leitura e gravação a Gists e copie-o.</p></details>' + '<div class="fld" style="margin-top:16px"><label for="sync-token">Token do GitHub</label><input type="password" id="sync-token" placeholder="Cole o token do GitHub" autocomplete="off" spellcheck="false"/><p class="hint">O token fica salvo <b>só neste aparelho</b> — nunca entra no backup nem no arquivo HTML.</p></div>' + globalThis.RetomarSuite.recoveryField('sync-original') + '</div><div class="modal-f"><span class="sp"></span><button class="btn ghost" onclick="modalFechar()">Agora não</button><button class="btn primary" onclick="syncConectar()">' + app.ic('i31') + 'Conectar</button></div>';
   } else {
-    h += '<div class="pn-stat" style="margin-bottom:14px"><span class="l"><span>Estado</span><span>' + (app.syncState === 'on' ? 'em dia' : app.syncState === 'conflito' ? 'conflito' : 'erro') + '</span></span>' + '<b>' + (app.syncAt ? 'Última sincronização: ' + new Date(app.syncAt).toLocaleString('pt-BR') : 'ainda não sincronizado') + '</b></div>';
+    h += '<div class="pn-stat" style="margin-bottom:14px"><b id="sync-confirmation-time"></b></div>';
     if (app.syncState === 'conflito') {
       h += '<p style="font-size:.88rem;color:var(--muted);margin-bottom:12px">Você alterou coisas aqui <b>e</b> em outro aparelho desde a última sincronização. Escolha qual versão fica valendo — a outra é substituída.</p>' + '<div class="fc-btns" style="margin-bottom:14px"><button class="btn ghost" onclick="syncBaixar()">' + app.ic('i20') + 'Usar o da nuvem</button><button class="btn primary" onclick="syncEnviar(true)">' + app.ic('i31') + 'Manter o deste aparelho</button></div>';
     }
