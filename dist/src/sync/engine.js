@@ -1,4 +1,5 @@
 import { app } from '../state.js';
+import '../../suite-sync.js';
 import {isFullSnapshot,validateSnapshot} from '../snapshots.js';
 
 let connectionEpoch = 0, syncChecked=false, syncConnectError=false;
@@ -75,12 +76,12 @@ app.esqueceSync = function () {
   } catch (e) {}
   app.renderPill();
 };
-app.gh = function (caminho, opts) {
+function ghRaw(caminho, opts, token) {
   opts = opts || {};
   var req = {
     method: opts.method || 'GET',
     headers: {
-      'Authorization': 'Bearer ' + app.syncToken,
+      'Authorization': 'Bearer ' + token,
       'Accept': 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28'
     }
@@ -96,6 +97,17 @@ app.gh = function (caminho, opts) {
     if (!r.ok) throw new Error('O GitHub respondeu com erro ' + r.status + '.');
     return r.json();
   });
+}
+let protectedTransport;
+function transport(){return protectedTransport||(protectedTransport=globalThis.RetomarSuite.createProtectedTransport({legacyFile:app.GIST_FILE,raw:ghRaw,getToken:()=>app.syncToken,validate:p=>{validateSnapshot(p,{complete:true});return true}}));}
+app.gh=(path,opts)=>transport().request(path,opts||{});
+app.protegerSync=async function(){
+ if(app.syncBusy||!syncChecked||app.dataUpdatedAt!==app.lastSyncedAt||hasDraft()||app.persistOk===false||!app.gistId)return;
+ if(!confirm('Criar uma cópia criptografada separada? Atualize todos os aparelhos e reconecte os que continuam na cópia antiga. O Gist antigo será preservado; use o mesmo token para abrir a cópia protegida.'))return;
+ const operation=begin();if(!operation)return;
+ try{const result=await transport().migrate(operation.gist,operation.revision.at,()=>current(operation)&&app.gistId===operation.gist&&!changed(operation.revision)&&!hasDraft()&&app.persistOk!==false);
+  if(!current(operation))return;app.gistId=result.id;app.syncAt=app.nowISO();app.saveSync();app.syncState='on';app.syncMsg='Cópia protegida conferida. O Gist antigo permanece guardado.';syncChecked=true;finish(operation);app.abrirSync();
+ }catch(e){if(current(operation))app.syncFalhou(e)}finally{finish(operation)}
 };
 app.payload = function () {
   return {
@@ -276,8 +288,10 @@ app.abrirSync = function () {
     if (app.syncState === 'conflito') {
       h += '<p style="font-size:.88rem;color:var(--muted);margin-bottom:12px">Você alterou coisas aqui <b>e</b> em outro aparelho desde a última sincronização. Escolha qual versão fica valendo — a outra é substituída.</p>' + '<div class="fc-btns" style="margin-bottom:14px"><button class="btn ghost" onclick="syncBaixar()">' + app.ic('i20') + 'Usar o da nuvem</button><button class="btn primary" onclick="syncEnviar(true)">' + app.ic('i31') + 'Manter o deste aparelho</button></div>';
     }
+    h += '<p class="hint">Novas conexões usam AES-GCM. Use o token original. O Gist antigo só é migrado mediante confirmação e permanece preservado.</p><button type="button" class="btn ghost" data-proteger-sync '+((app.syncBusy||!syncChecked||app.dataUpdatedAt!==app.lastSyncedAt||(protectedTransport&&protectedTransport.isProtectedId(app.gistId)))?'disabled':'')+'>'+((protectedTransport&&protectedTransport.isProtectedId(app.gistId))?'Cópia protegida':'Proteger cópia antiga')+'</button>';
     h += '<div class="sync-step"><span class="sn">' + app.ic('i9') + '</span><span>Tudo o que você marca e cadastra sobe sozinho poucos segundos depois de mudar. Ao abrir o organizador em outro aparelho, ele baixa a versão mais nova.</span></div>' + '</div><div class="modal-f"><button class="btn danger" onclick="if(confirm(\'Desconectar este aparelho? O progresso continua salvo aqui e na nuvem.\')){esqueceSync();abrirSync()}">Desconectar</button>' + '<span class="sp"></span><button class="btn ghost" onclick="syncBaixar()">' + app.ic('i20') + 'Baixar</button><button class="btn primary" onclick="syncEnviar(false)">' + app.ic('i31') + 'Enviar agora</button></div>';
   }
   app.modalAbrir(h, true);
   app.syncModalMsg();
+  const secure=document.querySelector('#modal-root [data-proteger-sync]');if(secure)secure.addEventListener('click',app.protegerSync);
 };
