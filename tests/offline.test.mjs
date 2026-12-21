@@ -31,3 +31,10 @@ test('offline devolve navegação em cache e nunca HTML como JavaScript ausente'
   const missing=await request('cors','https://example.test/concursos/missing.js');assert.equal(missing.type,'error');
   assert.equal(request('cors','https://api.github.com/gists/test'),undefined);
 });
+
+test('versão pública coincide com a interface, shell e worker',()=>{
+ const version=JSON.parse(readFileSync('package.json','utf8')).version;
+ assert.ok(readFileSync('dist/src/bootstrap.js','utf8').includes("app.APP_VERSAO = '"+version+"'"));
+ for(const file of ['index.html','dist/index.html'])assert.ok(readFileSync(file,'utf8').includes('V'+version+' -->'));
+ for(const file of ['sw.js','dist/sw.js'])assert.ok(readFileSync(file,'utf8').includes("const CACHE = PREFIX + '"+version+"'"));
+});
