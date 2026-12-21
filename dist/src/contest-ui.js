@@ -1,5 +1,6 @@
 import { app } from './state.js';
 import { filterContests, nextDeadline } from './catalog.js';
+import '../suite-ui.js';
 
 app.ccQuery = '';
 app.ccFilter = 'all';
@@ -12,7 +13,11 @@ app.renderCards = function ({listOnly = false} = {}) {
   const toolbar = document.getElementById('contest-toolbar');
   if (toolbar) toolbar.hidden = !contests.length;
   const count = document.getElementById('contest-count');
-  if (count) count.textContent = `${visible.length} de ${contests.length}`;
+  globalThis.RetomarSuite.setResultCount(count,globalThis.RetomarSuite.resultCount(visible.length,contests.length,'concurso','concursos'));
+  const filterSummary = document.getElementById('contest-summary');
+  if(filterSummary) filterSummary.hidden=!contests.length||!(app.ccQuery.trim()||app.ccFilter!=='all');
+  const clearSearch = document.getElementById('contest-clear-search');
+  if(clearSearch) clearSearch.hidden=!app.ccQuery;
   list.innerHTML = visible.map(contest => {
     const color = app.corVar(contest.cor);
     const deadline = app.inscFim(contest);
@@ -39,7 +44,7 @@ app.renderCards = function ({listOnly = false} = {}) {
       </div>
     </article>`;
   }).join('') || (contests.length
-    ? '<p class="pn-empty">Nenhum concurso corresponde à busca ou ao filtro.</p>'
+    ? '<div class="pn-empty suite-list-empty"><strong>Nenhum concurso corresponde à busca ou ao filtro.</strong><br><button type="button" class="btn ghost sm suite-list-reset" data-contest-action="clearFilters">Limpar filtros</button></div>'
     : '<p class="pn-empty">Seus concursos aparecerão aqui.</p>');
   if (listOnly) return;
   app.renderContagem();
@@ -71,10 +76,20 @@ app.ccManage = function (id) {
 };
 
 document.addEventListener('click', event => {
+  if(event.target.closest('#contest-clear-search')){
+    const input=document.getElementById('contest-search');
+    app.ccQuery='';input.value='';app.renderCards({listOnly:true});input.focus({preventScroll:true});return;
+  }
   const button = event.target.closest('[data-contest-action]');
   if (!button) return;
   const {contestAction: action, id} = button.dataset;
-  if (action === 'open') app.openConcurso(id);
+  if (action === 'clearFilters') {
+    app.ccQuery='';app.ccFilter='all';
+    document.getElementById('contest-search').value='';
+    const filter=document.getElementById('contest-filter');filter.value='all';
+    app.renderCards({listOnly:true});filter.focus({preventScroll:true});
+  }
+  else if (action === 'open') app.openConcurso(id);
   else if (action === 'manage') app.ccManage(id);
   else if (action === 'edit') app.edEditar(id);
   else if (action === 'export') app.ccExportar(id);

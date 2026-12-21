@@ -1,5 +1,9 @@
 # Histórico
 
+## 0.35.12 — 21/12/2026
+
+- Padronização de busca, filtros ativos e estados vazios; limpeza independente da busca e restauração de todos os concursos.
+
 ## 0.35.11 — 21/12/2026
 
 - Padroniza foco, navegação por teclado, nomes de janelas e fechamento com proteção de rascunhos.
