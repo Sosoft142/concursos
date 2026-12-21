@@ -86,7 +86,7 @@ try{
   assert.ok(style.box.left>=0&&style.box.right<=width+1);
   await notification.screenshot({path:'qa/sync-header-output/notification-'+width+'.png'});
   await close.click();await dialog.waitFor({state:'hidden'});
-  await gear.click();await page.locator('.suite-settings').waitFor({state:'visible'});
+  await gear.click();await page.locator('.modal.suite-settings').waitFor({state:'visible'});
   // Etapa 3: aparência na janela/página real, sem modificar configurações.
   const appearance=page.locator('#eds-cor');
   await appearance.waitFor({state:'visible'});
