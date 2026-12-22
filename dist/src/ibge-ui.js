@@ -39,11 +39,15 @@ app.renderIbgePlan = function () {
   const ctx=context(),today=app.hoje();
   document.body.classList.toggle('ibge-active',!!ctx);
   const label=document.getElementById('home-tab-label');if(label)label.textContent=ctx?'Meu plano':'Concursos';
-  const hero=document.getElementById('hero');if(hero)hero.hidden=!!ctx;
-  const welcome=document.getElementById('bemvindo');if(welcome&&!app.CC().length)welcome.hidden=true;
+  const empty=!app.CCT().length;
+  const hero=document.getElementById('hero');if(hero)hero.hidden=!!ctx||empty;
+  const welcome=document.getElementById('bemvindo');if(welcome)welcome.hidden=!!ctx||!empty;
+  // A contest-specific plan is visible only while its contest is active.
+  home.hidden=full.hidden=!ctx;
   if(!ctx){
-    home.innerHTML=`<section class="ibge-setup"><span class="plan-eyebrow">Preparação direcionada</span><h2>Seu plano para o IBGE</h2><p>Recenseador · Edital 03/2026 · prova prevista para 31/01/2027. Prepare as três matérias e acompanhe as semanas até a prova.</p>${action('install','Preparar IBGE','','primary')}<p class="plan-caption">Adiciona a ficha e as matérias que faltam, preservando seus outros concursos.</p></section>`;
-    full.innerHTML='<p class="pn-empty">Prepare o IBGE na tela inicial para abrir seu cronograma de estudos.</p>';return;
+    home.innerHTML=full.innerHTML='';
+    selectedWeek='';
+    return;
   }
   const {contest,plan}=ctx,left=daysBetween(today,plan.exam),next=nextSession(plan,today),current=weekSessions(plan,today),regular=current.filter(s=>!s.optional),completed=regular.filter(s=>s.done).length;
   const pending=plan.sessions.filter(s=>s.date<today&&!s.done&&!s.optional);
@@ -72,6 +76,7 @@ app.renderIbgePlan = function () {
     <details class="plan-deadlines"><summary>Datas oficiais da seleção</summary><p>Datas previstas na ficha. Recursos e pagamentos dependem da sua situação; confira a íntegra na banca.</p><ul>${(contest.cronograma||[]).map(r=>`<li><time>${app.tx(r.d||app.brDate(r.end))}</time><span>${app.tx(r.label)}</span></li>`).join('')}</ul>${link(contest.urlBanca||IBGE_PACKAGE.concursos[0].urlBanca,'Abrir a banca')}</details>`;
 };
 function openCalendar(date) {
+  if(!context())return;
   if(date)selectedWeek=monday(date);
   app.renderIbgePlan();app.goAnchor('estudo','ibge-calendar');
 }

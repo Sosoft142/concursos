@@ -2,7 +2,7 @@ import { app } from './state.js';
 import { ACCENTS, ACCENT_TEXT } from './appearance.js';
 
 export function start() {
-  app.APP_VERSAO = '0.35.13';
+  app.APP_VERSAO = '0.35.14';
   app.SEED = {
     materias: [{
       id: 'lp',
@@ -432,7 +432,7 @@ export function start() {
   (function stamp() {
     try {
       var d = new Date();
-      var s = '12/11/2026';
+      var s = '22/12/2026';
       var el = document.getElementById('upd');
       if (el) el.textContent = s;
       var v = document.getElementById('appver');

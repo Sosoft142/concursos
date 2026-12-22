@@ -1,5 +1,9 @@
 # Histórico
 
+## 0.35.14 — 22/12/2026
+
+- Oculta o plano, o cronograma e o atalho do IBGE quando o concurso é arquivado ou removido; restaura a tela genérica e mantém o histórico de estudos.
+
 ## 0.35.13 — 21/12/2026
 
 - Erro de título associado ao campo; proteção de gestos sobre controles e rolagem horizontal, cancelamento de múltiplos toques e movimento reduzido; refinamento dos controles de edição.
