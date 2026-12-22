@@ -1,5 +1,9 @@
 # Histórico
 
+## 0.35.13 — 21/12/2026
+
+- Erro de título associado ao campo; proteção de gestos sobre controles e rolagem horizontal, cancelamento de múltiplos toques e movimento reduzido; refinamento dos controles de edição.
+
 ## 0.35.12 — 21/12/2026
 
 - Padronização de busca, filtros ativos e estados vazios; limpeza independente da busca e restauração de todos os concursos.

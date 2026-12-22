@@ -4,7 +4,7 @@
 - Etapa 2 da suíte: controles, formulários, janelas, menu e aviso de cópia seguem a referência Retomar; cores e fluxos próprios são preservados.
 - Cabeçalho: nuvem no padrão Retomar, com estados reais e configurações ao lado.
 
-- Versão: **0.35.12**. Produção: https://sosoft142.github.io/concursos/.
+- Versão: **0.35.13**. Produção: https://sosoft142.github.io/concursos/.
 - Atalhos superiores com fundo branco no símbolo do Retomar e resposta visual ao toque.
 - Repositório: `Sosoft142/concursos`, branch principal `main`.
 - PWA sem framework ou bundler; fonte pública em `dist/`, com módulos ES e CSS separado. Organização inspirada no Retomar.
@@ -35,3 +35,5 @@
 - Limite da validação: testes de eventos de toque e revisão responsiva em navegador; a sensação e a integração com o gesto nativo devem ser conferidas também no aparelho Android físico.
 
 - Etapa 5: busca com X independente do filtro de inscrição; resumo de resultados e ação Limpar filtros restauram a lista sem alterar o cadastro, os resumos ou a navegação.
+
+- Etapas 6–8: erro de título junto ao campo; rolagem e cancelamento de gestos protegidos; ajustes de foco, rodapé e tipografia sem mudar o fluxo de cadastro.

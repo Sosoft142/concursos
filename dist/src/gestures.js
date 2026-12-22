@@ -1,4 +1,5 @@
 import { app } from './state.js';
+import '../suite-ui.js';
 
 export function gestureAxis(dx, dy) {
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 12) return null;
@@ -33,6 +34,7 @@ export function initializeGestures() {
     else if (!open) document.getElementById('navToggle')?.focus({preventScroll: true});
   };
   document.addEventListener('pointerdown', event => {
+    if(drag&&event.pointerType==='touch'&&event.pointerId!==drag.pointer){finish({pointerId:drag.pointer},true);return;}
     if (settling || event.pointerType !== 'touch' || !event.isPrimary || event.button !== 0 || !matchMedia('(max-width: 760px)').matches) return;
     if (document.querySelector('#modal-root .modal') || window.getSelection()?.toString()) return;
     const inDrawer = drawer.classList.contains('open') && drawer.contains(event.target);
@@ -42,13 +44,14 @@ export function initializeGestures() {
     // Cards, including their buttons/links, can start a swipe. A tap still clicks;
     // once a horizontal drag starts, finish() suppresses the resulting click.
     // Keep editing and native horizontal scrolling under the user's control.
-    if (!inDrawer && event.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),.pnav,.cmp-matrix')) return;
+    if (!inDrawer && globalThis.RetomarSuite.gestureBlocked(event.target,main)) return;
     const current = document.querySelector('.view.active');
     if (!current) return;
     drag = {pointer: event.pointerId, x: event.clientX, y: event.clientY, time: performance.now(), dx: 0, axis: null, current, inDrawer, target: null, preview: null, mode: null};
   }, {passive: true});
   document.addEventListener('pointermove', event => {
     if (!drag || event.pointerId !== drag.pointer) return;
+    if(document.querySelector('#modal-root .modal')||document.querySelector('.view.active')!==drag.current){finish(event,true);return;}
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
     drag.axis ||= gestureAxis(dx, dy);
@@ -118,12 +121,14 @@ export function initializeGestures() {
       gesture.current.style.transform = '';
       if (gesture.preview) {gesture.preview.style.transform = ''; gesture.preview.style.top = ''; gesture.preview.classList.remove('gesture-preview'); gesture.preview.removeAttribute('aria-hidden'); gesture.preview.inert = false;}
       main.classList.remove('gesture-active');
-      if (go) app.showView(gesture.target);
+      if (go&&document.querySelector('.view.active')===gesture.current&&!document.querySelector('#modal-root .modal')) app.showView(gesture.target);
       settling = false;
     });
   }
   document.addEventListener('pointerup', event => finish(event));
   document.addEventListener('pointercancel', event => finish(event, true));
   document.addEventListener('click', event => {if (event.detail !== 0 && performance.now() < suppressClickUntil) {event.preventDefault();event.stopImmediatePropagation();}}, true);
-  window.addEventListener('blur', () => {if(drag)finish({pointerId:drag.pointer},true);});
+  const cancelActive=()=>{if(drag)finish({pointerId:drag.pointer},true);};
+  window.addEventListener('blur',cancelActive);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelActive();});
 }

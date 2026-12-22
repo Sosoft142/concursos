@@ -62,7 +62,7 @@ app.paneSet = function (esc, p, rolar) {
     var host = document.querySelector('.pnav[data-e="' + esc + '"]');
     if (host) setTimeout(function () {
       host.scrollIntoView({
-        behavior: 'smooth',
+        behavior: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'instant' : 'smooth',
         block: 'start'
       });
     }, 80);
@@ -149,7 +149,7 @@ app.goAnchor = function (v, id) {
     if (el) {
       const disclosure = el.closest('details');
       if (disclosure) disclosure.open = true;
-      el.scrollIntoView({behavior: 'smooth', block: 'start'});
+      el.scrollIntoView({behavior: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'instant' : 'smooth', block: 'start'});
     }
   }, 120);
 };
@@ -164,7 +164,7 @@ app.goPane = function (v, esc, p) {
   setTimeout(function () {
     var alvo = esc === 'pn' ? document.getElementById('painel') : esc === 'cmp' ? document.querySelector('.pnav[data-e="cmp"]') : document.getElementById('acc-' + esc);
     if (alvo) alvo.scrollIntoView({
-      behavior: 'smooth',
+      behavior: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'instant' : 'smooth',
       block: 'start'
     });
   }, 130);
@@ -222,7 +222,7 @@ app.openConcurso = function (id) {
   if (acc && !acc.classList.contains('open')) app.toggleConcurso(id);
   setTimeout(function () {
     if (acc) acc.scrollIntoView({
-      behavior: 'smooth',
+      behavior: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'instant' : 'smooth',
       block: 'start'
     });
   }, 120);

@@ -18,6 +18,7 @@ app.modalAbrir = function (html, fechavel) {
   if (corpo) corpo.scrollTop = antesT && depois && antesT === depois.textContent ? antesS : 0;
   var m = r.querySelector('.modal');
   globalThis.RetomarSuite.labelDialog(m);
+  if(m&&!app.modalFechavel&&m.querySelector('.fld'))m.classList.add('suite-editor');
   if (m) setTimeout(function () {
     // Do not steal focus from a field reached while the modal was appearing.
     if (!m.isConnected || m.contains(document.activeElement)) return;
@@ -310,7 +311,7 @@ app.edRender = function () {
   var h = app.modalHead(app.EDnovo ? 'Novo concurso' : 'Editar concurso', 'i28') + '<div class="modal-b">';
   /* Essential fields stay first; optional presentation fields are expandable. */
   const field = (label, key, placeholder = '') => app.fT(label, app.ED[key], "edSet('" + key + "',this.value)", placeholder);
-  let basic = field('Título do concurso *', 'titulo', 'Ex.: Concurso Tribunal Regional 2026')
+  let basic = field('Título do concurso (obrigatório)', 'titulo', 'Ex.: Concurso Tribunal Regional 2026').replace('<input ','<input required data-suite-title ' )
     + field('Cargo / especialidade', 'cargo', 'Ex.: Técnico Administrativo')
     + '<div class="fld-row">'
     + app.fD('Data da prova', app.ED.prova, "edSet('prova',this.value)")
@@ -456,9 +457,11 @@ app.edRender = function () {
 app.edSalvar = function () {
   if (!app.ED) return;
   if (!String(app.ED.titulo || '').trim()) {
-    alert('Dê pelo menos um título ao concurso.');
     app.edOpen.basico = true;
-    app.edRender();
+    let title=document.querySelector?.('[data-suite-title]');
+    if(!title||!title.getClientRects().length){app.edRender();title=document.querySelector?.('[data-suite-title]');}
+    if(title)globalThis.RetomarSuite.setFieldError(title,'Informe o título do concurso.');
+    else alert('Informe o título do concurso.');
     return;
   }
   (app.ED.etapas || []).forEach(function (e) {

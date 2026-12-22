@@ -92,3 +92,17 @@ test('supressão do toque após deslize não bloqueia ativação por teclado',as
   startOn('button');send('pointerdown',220,300);send('pointermove',90,305);send('pointerup',90,305);await settled();
   assert.deepEqual(clickAfterTouch({detail:0}),{prevented:false,stopped:false});
 });
+
+test('segundo toque cancela um gesto de aba em andamento',async()=>{
+  send('pointerdown',220,300);send('pointermove',90,305);
+  assert.match(current.style.transform,/-130px/);
+  send('pointerdown',140,310,{pointerId:2,isPrimary:false});
+  send('pointerup',90,305);await settled();
+  assert.deepEqual(changed,[]);assert.equal(current.style.transform,'');
+});
+test('troca externa de aba durante o gesto não aplica destino antigo',async()=>{
+  send('pointerdown',220,300);send('pointermove',90,305);
+  const previous=document.querySelector;document.querySelector=s=>s==='.view.active'?preview:previous(s);
+  send('pointermove',60,305);send('pointerup',60,305);await settled();
+  assert.deepEqual(changed,[]);assert.equal(current.style.transform,'');
+});
