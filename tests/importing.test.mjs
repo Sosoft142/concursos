@@ -72,3 +72,9 @@ test('estrutura interna inválida é recusada antes de gravar ou renderizar',()=
 test('data de prova malformada não entra no app nem vira marcação HTML',()=>{
  for(const date of ['2026-02-31','<img src=x>'])assert.throws(()=>plan({titulo:'Teste',prova:date}),/inválido/);
 });
+
+test('importação preserva data de início e recusa data inválida',()=>{
+ const c={titulo:'SEEDF',inscInicio:'2027-01-26',inscAte:'2027-03-08'};
+ assert.equal(plan(c).concursos[0].inscInicio,'2027-01-26');
+ assert.throws(()=>plan({...c,inscInicio:'2027-02-31'}),/inválido/);
+});

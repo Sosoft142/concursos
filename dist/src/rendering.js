@@ -1,5 +1,6 @@
 import { app } from './state.js';
 import { findIbge } from './ibge-plan.js';
+import { registrationStart, registrationEnd, registrationDate } from './catalog.js';
 
 app.renderDrawer = function () {
   var el = document.getElementById('drawer-nav');
@@ -160,32 +161,23 @@ app.nota = function (txt) {
 app.urgencia = function (d) {
   return d <= 7 ? 'u1' : d <= 30 ? 'u2' : 'u3';
 };
-/* ---------- prazo de inscrição ----------
-   Só interessa em concurso que ela ainda NÃO se inscreveu: enquanto a
-   inscrição não está feita, o prazo que manda é o da inscrição, não o da
-   prova. Depois de inscrita, o aviso some — já cumpriu o papel.
-   A data vem do campo próprio (inscAte) ou, se ele estiver vazio, da
-   linha do cronograma que fala de inscrição — assim as fichas que já
-   existem funcionam sem ninguém precisar preencher nada. */
-app.inscFim = function (c) {
-  if (!c) return '';
-  if (c.inscAte) return c.inscAte;
-  var achou = '';
-  (c.cronograma || []).forEach(function (l) {
-    if (achou) return;
-    if (/inscri/i.test(String(l.label || ''))) {const date=l.end||l.d||'';if(/^\d{4}-\d{2}-\d{2}$/.test(date))achou=date;}
-  });
-  return achou;
-};
+/* Prazo de inscrição: campos próprios ou eventos claros do cronograma. */
+app.inscFim = registrationEnd;
+app.inscInicio = registrationStart;
 /* prazo de inscrição aperta mais rápido que prova: escala mais curta */
 app.urgenciaInsc = function (d) {
   return d <= 3 ? 'rose' : d <= 10 ? 'amber' : 'teal';
 };
 app.chipInscricao = function (c, curto) {
   if (!c || c.inscrita) return '';
-  var f = app.inscFim(c);
-  if (!f) return '';
-  var d = app.dto(f);
+  var reg = registrationDate(c,app.hoje());
+  if (!reg) return '';
+  var d = app.dto(reg.date);
+  if (reg.kind === 'registration-open') {
+    const txt=d===1?'Inscrições <b>abrem amanhã</b>':'Inscrições abrem em <b>'+d+'</b> dias';
+    return '<span class="chip teal"><span class="dot"></span>'+txt+'</span>';
+  }
+  if (reg.kind === 'registration-started') return '<span class="chip teal">Abertura '+app.brDate(reg.date)+'</span>';
   if (d < 0) return '<span class="chip">Inscrições encerradas</span>';
   var cor = app.urgenciaInsc(d);
   var txt = d === 0 ? 'Inscrição <b>fecha hoje</b>' : d === 1 ? 'Inscrição <b>fecha amanhã</b>' : curto ? 'Inscrição: <b>' + d + '</b> dias' : 'Faltam <b>' + d + '</b> dias para se inscrever';

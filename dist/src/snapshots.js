@@ -41,7 +41,7 @@ export function validateSnapshot(value,{complete=false}={}) {
    rows(subject,'mat');
   }
   for(const contest of data.concursos) {
-   for(const key of ['prova','inscAte'])if(contest[key]){const date=contest[key];requireShape(typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date);}
+   for(const key of ['prova','inscInicio','inscAte'])if(contest[key]){const date=contest[key];requireShape(typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date);}
    for(const key of ['ficha','blocos','etapas','cronograma','links'])rows(contest,key);
    if(contest.mats!=null)requireShape(Array.isArray(contest.mats)&&contest.mats.every(id=>typeof id==='string'));
    for(const block of contest.blocos||[])rows(block,'itens');

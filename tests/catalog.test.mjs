@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {filterContests, nextDeadline} from '../dist/src/catalog.js';
+import {filterContests, nextDeadline, registrationDate, registrationStart, registrationEnd} from '../dist/src/catalog.js';
 import {gestureAxis, completesSwipe} from '../dist/src/gestures.js';
 
 const contests = [
@@ -55,4 +55,36 @@ test('busca reflete edição em objeto já consultado e substituição de ficha'
 test('empate de prazo prioriza inscrição e mantém ordem estável entre concursos',()=>{
   const contests=[{id:'prova',prova:'2026-12-01'},{id:'primeiro',inscAte:'2026-12-01'},{id:'segundo',inscAte:'2026-12-01'}];
   assert.equal(nextDeadline(contests,'2026-11-06',c=>c.inscAte).contest.id,'primeiro');
+});
+
+const seedf = {id:'seedf',prova:'2027-06-06',inscAte:'2027-03-08',cronograma:[
+  {label:'Início do pedido de isenção',end:'2027-01-07'},
+  {label:'Início das inscrições — 10h',end:'2027-01-26'},
+  {label:'Fim das inscrições — 23h',end:'2027-03-08'},
+  {label:'Resultado preliminar das inscrições',end:'2027-03-29'}
+]};
+test('ficha SEEDF já importada mostra a abertura até a data inicial e depois o encerramento',()=>{
+  assert.equal(registrationStart(seedf),'2027-01-26');
+  assert.deepEqual(registrationDate(seedf,'2026-12-22'),{date:'2027-01-26',kind:'registration-open'});
+  assert.deepEqual(registrationDate(seedf,'2027-01-25'),{date:'2027-01-26',kind:'registration-open'});
+  assert.deepEqual(registrationDate(seedf,'2027-01-26'),{date:'2027-03-08',kind:'registration'});
+  assert.deepEqual(registrationDate(seedf,'2027-03-09'),{date:'2027-03-08',kind:'registration'});
+  assert.equal(registrationDate({...seedf,inscrita:true},'2026-12-22'),null);
+  assert.equal(nextDeadline([seedf],'2026-12-22').kind,'registration-open');
+  assert.equal(nextDeadline([seedf],'2027-03-09').kind,'exam');
+});
+test('campos explícitos têm prioridade e prazos ambíguos não são usados',()=>{
+  assert.equal(registrationStart({...seedf,inscInicio:'2027-01-27'}),'2027-01-27');
+  assert.equal(registrationEnd({...seedf,inscAte:''}),'2027-03-08');
+  const ambiguous={cronograma:[{label:'Resultado das inscrições',end:'2027-01-07'},{label:'Isenção de inscrição',end:'2027-01-10'},{label:'Pagamento da inscrição até',end:'2027-01-12'}]};
+  assert.equal(registrationStart(ambiguous),'');
+  assert.equal(registrationEnd(ambiguous),'');
+  assert.equal(registrationDate(ambiguous,'2026-12-22'),null);
+  assert.equal(registrationDate({inscAte:'2027-03-08'},'2026-12-22').kind,'registration');
+  assert.deepEqual(registrationDate({inscInicio:'2027-02-01'},'2026-12-22'),{date:'2027-02-01',kind:'registration-open'});
+});
+test('quando há só abertura já passada, não implica que as inscrições continuam abertas',()=>{
+  assert.deepEqual(registrationDate({inscInicio:'2026-11-02'},'2026-12-22'),{date:'2026-11-02',kind:'registration-started'});
+  assert.equal(nextDeadline([{inscInicio:'2026-11-02'}],'2026-12-22'),null);
+  assert.equal(registrationDate({inscInicio:'2027-03-09',inscAte:'2027-03-08'},'2026-12-22').kind,'registration');
 });

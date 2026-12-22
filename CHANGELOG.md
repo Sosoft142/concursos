@@ -1,5 +1,9 @@
 # Histórico
 
+## 0.35.15 — 22/12/2026
+
+- Exibe a data de abertura das inscrições antes de começarem, depois o prazo final; inclui campo de início no editor e reconhece eventos claros no cronograma existente.
+
 ## 0.35.14 — 22/12/2026
 
 - Oculta o plano, o cronograma e o atalho do IBGE quando o concurso é arquivado ou removido; restaura a tela genérica e mantém o histórico de estudos.

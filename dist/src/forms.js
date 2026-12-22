@@ -243,6 +243,7 @@ app.edVazio = function () {
     bancaCurto: '',
     curto: '',
     prova: '',
+    inscInicio: '',
     inscAte: '',
     nivel: '',
     vagasChip: '',
@@ -287,6 +288,7 @@ app.edEditar = function (id) {
   var c = app.cById(id);
   if (!c) return;
   app.ED = JSON.parse(JSON.stringify(c));
+  if(!app.ED.inscInicio&&app.inscInicio)app.ED.inscInicio=app.inscInicio(c);
   app.EDnovo = false;
   app.edOpen = {
     basico: true
@@ -313,8 +315,9 @@ app.edRender = function () {
   const field = (label, key, placeholder = '') => app.fT(label, app.ED[key], "edSet('" + key + "',this.value)", placeholder);
   let basic = field('Título do concurso *', 'titulo', 'Ex.: Concurso Tribunal Regional 2026').replace('<input ','<input required data-suite-title ' )
     + field('Cargo / especialidade', 'cargo', 'Ex.: Técnico Administrativo')
-    + '<div class="fld-row">'
     + app.fD('Data da prova', app.ED.prova, "edSet('prova',this.value)")
+    + '<div class="fld-row">'
+    + app.fD('Início das inscrições', app.ED.inscInicio, "edSet('inscInicio',this.value)")
     + app.fD('Inscrições até', app.ED.inscAte, "edSet('inscAte',this.value)") + '</div>'
     + field('Escolaridade', 'nivel', 'Fundamental, médio ou superior')
     + field('Banca organizadora', 'banca', 'Nome da banca')
@@ -462,6 +465,10 @@ app.edSalvar = function () {
     if(!title||!title.getClientRects().length){app.edRender();title=document.querySelector?.('[data-suite-title]');}
     if(title)globalThis.RetomarSuite.setFieldError(title,'Informe o título do concurso.');
     else alert('Informe o título do concurso.');
+    return;
+  }
+  if(app.ED.inscInicio&&app.ED.inscAte&&app.ED.inscInicio>app.ED.inscAte){
+    alert('O início das inscrições não pode ser depois do encerramento.');
     return;
   }
   (app.ED.etapas || []).forEach(function (e) {
@@ -648,6 +655,7 @@ app.ccModelo = function () {
     bancaCurto: '',
     curto: '',
     prova: '',
+    inscInicio: '',
     inscAte: '',
     nivel: '',
     vagasChip: '',

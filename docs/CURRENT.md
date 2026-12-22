@@ -4,7 +4,7 @@
 - Etapa 2 da suíte: controles, formulários, janelas, menu e aviso de cópia seguem a referência Retomar; cores e fluxos próprios são preservados.
 - Cabeçalho: nuvem no padrão Retomar, com estados reais e configurações ao lado.
 
-- Versão: **0.35.14**. Produção: https://sosoft142.github.io/concursos/.
+- Versão: **0.35.15**. Produção: https://sosoft142.github.io/concursos/.
 - Atalhos superiores com fundo branco no símbolo do Retomar e resposta visual ao toque.
 - Repositório: `Sosoft142/concursos`, branch principal `main`.
 - PWA sem framework ou bundler; fonte pública em `dist/`, com módulos ES e CSS separado. Organização inspirada no Retomar.
@@ -15,7 +15,7 @@
 - Preparação IBGE Recenseador: somente quando o concurso estiver ativo; sem oferta de reinstalação na tela inicial, cronograma vazio ou atalho no menu após arquivamento/exclusão. Resumo em Meu plano e cronograma no início de Estudos, com acesso direto pelo menu. Rotina sugerida seg/ter/qui/sex, 60 min, ajustável; Técnicos ocupa metade das sessões. Conteúdos, revisões e dois simulados completos opcionais até 31/01/2027. [Plano e verificação](IBGE-0.35.0.md).
 - Rotina e conclusões em `d.planoIBGE`, incluídas no backup e no payload existente da nuvem; gravação atômica. Marcar sessão não altera os estágios dos tópicos. Reativar a ficha arquivada exibe o plano novamente sem apagar as marcações.
 - Fontes para novos concursos ficam recolhidas e abrem também pelo menu lateral.
-- Cartões priorizam título, cargo, prova, inscrição e vagas; engrenagem abre gerenciamento. Busca sem acentos e filtros de inscrição, em uma barra única e compacta.
+- Cartões mostram a próxima abertura de inscrições quando futura e, após a abertura, o encerramento. O editor permite informar as duas datas; fichas existentes com abertura identificada no cronograma funcionam sem reimportação. Cartões priorizam título, cargo, prova, inscrição e vagas; engrenagem abre gerenciamento. Busca sem acentos e filtros de inscrição, em uma barra única e compacta.
 - Importação por arquivo JSON ou texto, com prévia antes de adicionar. Pacotes `concursos-pacote`, versão 1, incluem concursos e matérias; IDs em colisão são remapeados sem alterar marcações existentes. Reimportação mantém fichas já cadastradas. A gravação usa o fluxo normal de sincronização.
 - Navegação inferior no celular; editor com campos essenciais primeiro, informações opcionais recolhidas e rótulos associados aos campos.
 - Gestos de toque: arraste com acompanhamento entre abas, inclusive sobre cartões, botões, links e tópicos de estudo. Toques mantêm suas ações; arrastes cancelam o clique. Abertura do menu pela primeira aba e fechamento lateral; campos, áreas horizontais e bordas do sistema ficam fora do gesto.

@@ -23,3 +23,17 @@ test('busca e filtro atualizam cartões sem reconstruir o resumo e o início da 
  assert.equal(overview,1);assert.equal(welcome,1);assert.equal(nodes['next-deadline'].innerHTML,summary);
  app.ccQuery='';app.renderCards();assert.equal(overview,2);assert.equal(welcome,2);
 });
+
+test('cartão e resumo mostram a abertura futura e mudam para o prazo final sem alterar o cadastro',()=>{
+ const c={id:'seedf',titulo:'SEEDF',inscAte:'2027-03-08',cronograma:[{label:'Início das inscrições — 10h',end:'2027-01-26'}]};
+ const before=structuredClone(c);
+ app.CC=()=>[c];app.hoje=()=> '2026-12-22';app.ccQuery='';app.ccFilter='all';
+ app.renderCards();
+ assert.match(nodes['cc-list'].innerHTML,/Inscrições abrem em <b>26\/01\/2027<\/b>/);
+ assert.doesNotMatch(nodes['cc-list'].innerHTML,/Inscrições até/);
+ assert.match(nodes['next-deadline'].innerHTML,/Próxima abertura de inscrições/);
+ app.hoje=()=> '2027-01-26';app.renderCards();
+ assert.match(nodes['cc-list'].innerHTML,/Inscrições até <b>08\/03\/2027<\/b>/);
+ assert.match(nodes['next-deadline'].innerHTML,/Prazo de inscrição/);
+ assert.deepEqual(c,before);
+});

@@ -1,5 +1,5 @@
 import { app } from './state.js';
-import { filterContests, nextDeadline } from './catalog.js';
+import { filterContests, nextDeadline, registrationDate } from './catalog.js';
 import '../suite-ui.js';
 
 app.ccQuery = '';
@@ -20,7 +20,7 @@ app.renderCards = function ({listOnly = false} = {}) {
   if(clearSearch) clearSearch.hidden=!app.ccQuery;
   list.innerHTML = visible.map(contest => {
     const color = app.corVar(contest.cor);
-    const deadline = app.inscFim(contest);
+    const deadline = registrationDate(contest, app.hoje());
     const days = contest.prova ? app.dto(contest.prova) : null;
     return `<article class="card cc" style="--ac:${color}">
       <div class="cc-main">
@@ -29,7 +29,7 @@ app.renderCards = function ({listOnly = false} = {}) {
         ${contest.cargo ? `<p class="role">${app.tx(contest.cargo)}</p>` : ''}
         <div class="cc-dates">
           <span class="date-exam">${app.ic('i11')}<span>${contest.prova ? `Prova <b>${app.brDate(contest.prova)}</b>${days < 0 ? ' · realizada' : days === 0 ? ' · hoje' : days === 1 ? ' · amanhã' : ` · em ${days} dias`}` : 'Prova com data a definir'}</span></span>
-          ${deadline && !contest.inscrita ? `<span class="date-registration">${app.ic('i21')}Inscrições até <b>${app.brDate(deadline)}</b></span>` : ''}
+          ${deadline && !contest.inscrita ? `<span class="date-registration">${app.ic('i21')}${deadline.kind === 'registration-open' ? 'Inscrições abrem em' : deadline.kind === 'registration-started' ? 'Início das inscrições' : 'Inscrições até'} <b>${app.brDate(deadline.date)}</b></span>` : ''}
         </div>
         <div class="cc-tags">
           <span class="chip ${contest.inscrita ? 'green' : ''}">${contest.inscrita ? 'Inscrição feita' : 'De olho'}</span>
@@ -49,10 +49,10 @@ app.renderCards = function ({listOnly = false} = {}) {
   if (listOnly) return;
   app.renderContagem();
   app.renderBoasVindas();
-  const next = nextDeadline(contests, app.hoje(), app.inscFim);
+  const next = nextDeadline(contests, app.hoje());
   const summary = document.getElementById('next-deadline');
   if (summary) summary.innerHTML = next
-    ? `${next.kind === 'registration' ? 'Próxima inscrição' : 'Próxima prova'}: <b>${app.tx(app.nomeCurto(next.contest))}</b> · ${app.brDate(next.date)}`
+    ? `${next.kind === 'registration-open' ? 'Próxima abertura de inscrições' : next.kind === 'registration' ? 'Prazo de inscrição' : next.kind === 'registration-started' ? 'Abertura das inscrições' : 'Próxima prova'}: <b>${app.tx(app.nomeCurto(next.contest))}</b> · ${app.brDate(next.date)}`
     : contests.length ? 'Acompanhe inscrições, provas e resultados em um só lugar.' : 'Organize os editais e sua preparação.';
 };
 
