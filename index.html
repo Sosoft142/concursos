@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Organizador de Concursos · V0.35.15 -->
+<!-- Organizador de Concursos · V0.35.16 -->
 <html data-suite-components="concursos" lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -116,15 +116,15 @@ Comparar
 <!-- ============ VIEW: CONCURSOS ============ -->
 <section class="view active" id="view-concursos" role="tabpanel" aria-labelledby="tab-concursos">
 <div id="ibge-home" hidden></div>
-<div class="card hero" id="hero">
-<div class="hero-l">
-<span class="hero-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i11"/></svg></span>
-<span class="eyebrow">Agenda</span>
-<h3>Próximos prazos</h3>
-<p id="next-deadline">Acompanhe seus editais e os próximos prazos.</p>
+<section class="card agenda" id="hero" aria-labelledby="agenda-title">
+<div class="agenda-head">
+<span class="agenda-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i11"/></svg></span>
+<h3 id="agenda-title">Agenda</h3>
+<button id="agenda-toggle" class="agenda-toggle" type="button" aria-controls="next-deadline" aria-expanded="true" aria-label="Recolher agenda" title="Recolher agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i41"/></svg></button>
+<span class="agenda-caption" id="agenda-caption">Próximos passos</span>
 </div>
-<div class="hero-r" id="hero-cd"></div>
-</div>
+<div class="agenda-grid" id="next-deadline"></div>
+</section>
 <div class="card bemvindo" id="bemvindo" hidden></div>
 <div class="list-heading"><h2 id="meus-concursos"><span class="heading-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i36"/></svg></span>Meus concursos</h2><button class="btn primary" onclick="edNovo()"><svg viewBox="0 0 24 24"><use href="#i30"/></svg>Adicionar</button></div>
 <div class="contest-toolbar" id="contest-toolbar" hidden>

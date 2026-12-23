@@ -1,5 +1,5 @@
 import { app } from './state.js';
-import { filterContests, nextDeadline, registrationDate } from './catalog.js';
+import { filterContests, agendaSteps, registrationDate } from './catalog.js';
 import '../suite-ui.js';
 
 app.ccQuery = '';
@@ -49,12 +49,45 @@ app.renderCards = function ({listOnly = false} = {}) {
   if (listOnly) return;
   app.renderContagem();
   app.renderBoasVindas();
-  const next = nextDeadline(contests, app.hoje());
-  const summary = document.getElementById('next-deadline');
-  if (summary) summary.innerHTML = next
-    ? `${next.kind === 'registration-open' ? 'Próxima abertura de inscrições' : next.kind === 'registration' ? 'Prazo de inscrição' : next.kind === 'registration-started' ? 'Abertura das inscrições' : 'Próxima prova'}: <b>${app.tx(app.nomeCurto(next.contest))}</b> · ${app.brDate(next.date)}`
-    : contests.length ? 'Acompanhe inscrições, provas e resultados em um só lugar.' : 'Organize os editais e sua preparação.';
+  renderAgenda(contests);
+
 };
+
+// UI preference is local only: collapsing the agenda does not touch contest
+// records, their study progress or the synchronized snapshot.
+const AGENDA_KEY = 'ocdf:agenda-collapsed';
+let agendaCollapsed = false;
+try { agendaCollapsed = globalThis.localStorage?.getItem(AGENDA_KEY) === '1'; } catch {}
+function syncAgendaDisclosure() {
+  const grid=document.getElementById('next-deadline');
+  const toggle=document.getElementById('agenda-toggle');
+  if(grid)grid.hidden=agendaCollapsed;
+  if(toggle){
+    const label=agendaCollapsed?'Expandir agenda':'Recolher agenda';
+    toggle.setAttribute('aria-expanded',String(!agendaCollapsed));
+    toggle.setAttribute('aria-label',label);
+    toggle.title=label;
+  }
+}
+function renderAgenda(contests) {
+  const grid=document.getElementById('next-deadline');
+  if(!grid)return;
+  const today=app.hoje();
+  const rows=agendaSteps(contests,today);
+  const caption=document.getElementById('agenda-caption');
+  if(caption)caption.textContent=rows.length+' '+(rows.length===1?'concurso':'concursos')+' · próximos passos';
+  grid.innerHTML=rows.map(({contest,step})=>{
+    const name=contest.curto||contest.titulo||'Concurso';
+    const days=step?Math.round((Date.parse(step.date)-Date.parse(today))/86400000):null;
+    const tag=days===0?'Hoje':days===1?'Amanhã':days!==null?'Em '+days+' dias':'';
+    return `<button type="button" class="agenda-step" style="--ac:${app.corVar(contest.cor)}" data-contest-action="agenda" data-id="${app.ea(contest.id)}" title="Ver cronograma de ${app.ea(name)}">
+      <span class="agenda-detail"><strong>${app.tx(name)}</strong><span class="agenda-label">${app.tx(step?.label||'Sem próximos prazos cadastrados')}</span></span>
+      ${step?`<span class="agenda-date ${days<=3?'urgent':''}"><time datetime="${step.date}">${app.brDate(step.date)}</time><small>${tag}</small></span>`:''}
+      <span class="agenda-arrow" aria-hidden="true">${app.ic('i8')}</span>
+    </button>`;
+  }).join('')||'<p class="agenda-empty">Nenhum concurso ativo.</p>';
+  syncAgendaDisclosure();
+}
 
 app.renderBoasVindas = function () {
   const welcome = document.getElementById('bemvindo');
@@ -80,6 +113,11 @@ document.addEventListener('click', event => {
     const input=document.getElementById('contest-search');
     app.ccQuery='';input.value='';app.renderCards({listOnly:true});input.focus({preventScroll:true});return;
   }
+  if(event.target.closest('#agenda-toggle')){
+    agendaCollapsed=!agendaCollapsed;
+    try{globalThis.localStorage?.setItem(AGENDA_KEY,agendaCollapsed?'1':'0');}catch{}
+    syncAgendaDisclosure();return;
+  }
   const button = event.target.closest('[data-contest-action]');
   if (!button) return;
   const {contestAction: action, id} = button.dataset;
@@ -90,6 +128,7 @@ document.addEventListener('click', event => {
     app.renderCards({listOnly:true});filter.focus({preventScroll:true});
   }
   else if (action === 'open') app.openConcurso(id);
+  else if (action === 'agenda') app.goPane('estudo',id,'cronograma');
   else if (action === 'manage') app.ccManage(id);
   else if (action === 'edit') app.edEditar(id);
   else if (action === 'export') app.ccExportar(id);

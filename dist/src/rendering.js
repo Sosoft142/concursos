@@ -185,24 +185,7 @@ app.chipInscricao = function (c, curto) {
 };
 
 app.renderContagem = function () {
-  var f = app.futuros(),
-    el = document.getElementById('hero-cd');
-  var insc = app.CC().filter(function (c) {
-      return c.inscrita;
-    }).length,
-    olho = app.CC().length - insc;
-  var sub = '<span class="cd-sub"><b>' + insc + '</b> concurso' + (insc === 1 ? '' : 's') + ' com inscrição feita' + (olho ? ' · <b>' + olho + '</b> só de olho' : '') + '</span>';
-  if (el) {
-    if (!f.length) {
-      el.innerHTML = '<div class="cd u3"><span class="cd-lbl">Próxima prova</span><div class="cd-n hoje"><b>—</b></div>' + '<span class="cd-c">' + (app.CC().length ? 'Falta cadastrar a data da prova' : 'Nenhum concurso cadastrado ainda') + '</span>' + sub + '</div>';
-    } else {
-      var c = f[0],
-        d = app.dto(c.prova),
-        u = app.urgencia(d);
-      var n = d === 0 ? '<b>Hoje</b>' : d === 1 ? '<b>1</b><span>dia</span>' : '<b>' + d + '</b><span>dias</span>';
-      el.innerHTML = '<div class="cd ' + u + '"><span class="cd-lbl">Próxima prova</span>' + '<div class="cd-n' + (d === 0 ? ' hoje' : '') + '">' + n + '</div>' + '<span class="cd-c">' + app.tx(app.nomeCurto(c)) + ' · ' + app.brDate(c.prova) + '</span>' + sub + '</div>';
-    }
-  }
+  var f = app.futuros();
   var b = document.getElementById('brandSub');
   if (b) {
     if (!f.length) {

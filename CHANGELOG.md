@@ -1,5 +1,9 @@
 # Histórico
 
+## 0.35.16 — 23/12/2026
+- Agenda compacta com o próximo passo de cada concurso ativo, incluindo eventos do cronograma além de inscrições e provas.
+- Recolher/expandir junto ao título, lembrando a escolha no aparelho; atalho de cada cartão para o cronograma.
+
 ## 0.35.15 — 22/12/2026
 
 - Exibe a data de abertura das inscrições antes de começarem, depois o prazo final; inclui campo de início no editor e reconhece eventos claros no cronograma existente.

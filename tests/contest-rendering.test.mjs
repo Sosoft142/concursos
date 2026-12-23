@@ -37,3 +37,25 @@ test('cartão e resumo mostram a abertura futura e mudam para o prazo final sem 
  assert.match(nodes['next-deadline'].innerHTML,/Prazo de inscrição/);
  assert.deepEqual(c,before);
 });
+
+test('agenda preserva todos os concursos ao filtrar e abre o cronograma correto',()=>{
+ app.CC=()=>[{id:'a',titulo:'ANPD',inscInicio:'2026-12-28'},{id:'b',titulo:'SEEDF',cronograma:[{label:'Isenção',end:'2027-01-07'}]},{id:'c',titulo:'CONFEF',inscAte:'2027-01-11'}];
+ app.hoje=()=> '2026-12-23';app.ccFilter='all';app.ccQuery='';
+ app.renderCards();
+ const grid=nodes['next-deadline'];
+ assert.match(grid.innerHTML,/ANPD/);assert.match(grid.innerHTML,/SEEDF/);assert.match(grid.innerHTML,/CONFEF/);
+ assert.match(grid.innerHTML,/Isenção/);
+ const all=grid.innerHTML;
+ listeners.get('input')({target:{id:'contest-search',value:'ANPD'}});
+ assert.equal(grid.innerHTML,all);
+ const toggle={attributes:{},setAttribute(k,v){this.attributes[k]=v;}};
+ nodes['agenda-toggle']=toggle;
+ listeners.get('click')({target:{closest:s=>s==='#agenda-toggle'?toggle:null}});
+ assert.equal(grid.hidden,true);assert.equal(toggle.attributes['aria-expanded'],'false');
+ app.renderCards();assert.equal(grid.hidden,true);
+ listeners.get('click')({target:{closest:s=>s==='#agenda-toggle'?toggle:null}});
+ assert.equal(grid.hidden,false);assert.equal(toggle.attributes['aria-expanded'],'true');
+ let selected;app.goPane=(...args)=>selected=args;
+ listeners.get('click')({target:{closest:s=>s==='[data-contest-action]'?{dataset:{contestAction:'agenda',id:'b'}}:null}});
+ assert.deepEqual(selected,['estudo','b','cronograma']);
+});

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {filterContests, nextDeadline, registrationDate, registrationStart, registrationEnd} from '../dist/src/catalog.js';
+import {filterContests, nextDeadline, registrationDate, registrationStart, registrationEnd, agendaSteps} from '../dist/src/catalog.js';
 import {gestureAxis, completesSwipe} from '../dist/src/gestures.js';
 
 const contests = [
@@ -87,4 +87,37 @@ test('quando há só abertura já passada, não implica que as inscrições cont
   assert.deepEqual(registrationDate({inscInicio:'2026-11-02'},'2026-12-22'),{date:'2026-11-02',kind:'registration-started'});
   assert.equal(nextDeadline([{inscInicio:'2026-11-02'}],'2026-12-22'),null);
   assert.equal(registrationDate({inscInicio:'2027-03-09',inscAte:'2027-03-08'},'2026-12-22').kind,'registration');
+});
+
+test('agenda mostra um próximo passo para cada concurso ativo, ordenado sem alterar dados',()=>{
+ const rows=[{id:'anpd',inscInicio:'2026-12-28',inscAte:'2027-01-25',prova:'2027-04-18',cronograma:[{label:'Início das inscrições e da isenção',end:'2026-12-28'}]},
+  seedf,{id:'cofen',inscAte:'2027-01-11',prova:'2027-02-28'},{id:'empty'},
+  {id:'past',prova:'2026-11-10'},{id:'archived',arquivado:true,prova:'2026-12-23'}];
+ const before=structuredClone(rows);
+ const agenda=agendaSteps(rows,'2026-12-23');
+ assert.deepEqual(agenda.map(({contest,step})=>[contest.id,step?.date]),[
+ ['anpd','2026-12-28'],['seedf','2027-01-07'],['cofen','2027-01-11'],['empty',undefined],['past',undefined]]);
+ assert.match(agenda[0].step.label,/isenção/);
+ assert.match(agenda[1].step.label,/isenção/);
+ assert.deepEqual(rows,before);
+});
+test('agenda ignora inscrição cumprida e continua após a prova com resultados e próximas etapas',()=>{
+ const c={id:'selecao',inscrita:true,inscInicio:'2026-12-28',inscAte:'2027-01-25',prova:'2027-04-18',cronograma:[
+ {label:'Início do pedido de isenção',end:'2026-12-28'},
+ {label:'Início das inscrições e da isenção',end:'2026-12-28'},
+ {label:'Fim das inscrições',end:'2027-01-25'},
+ {label:'Prova objetiva',end:'2027-04-18',exam:true},
+ {label:'Resultado definitivo',end:'2027-05-19'},
+ {label:'Prova discursiva',end:'2027-06-10',exam:true}]};
+ assert.equal(agendaSteps([c],'2026-12-23')[0].step.label,'Prova objetiva');
+ assert.equal(agendaSteps([c],'2027-04-19')[0].step.label,'Resultado definitivo');
+ assert.equal(agendaSteps([c],'2027-05-20')[0].step.label,'Prova discursiva');
+ assert.equal(agendaSteps([c],'2027-06-11')[0].step,null);
+});
+test('agenda considera datas de hoje e intervalos, não inventa prazos e respeita data de prova editada',()=>{
+ const c={id:'a',prova:'2027-03-15',cronograma:[{label:'Isenção',start:'2027-01-15',end:'2027-01-17'},{label:'Data inválida',end:'2027-02-30'},{label:'Prova',end:'2027-03-01',exam:true}]};
+ assert.equal(agendaSteps([c],'2027-01-10')[0].step.date,'2027-01-15');
+ assert.equal(agendaSteps([c],'2027-01-16')[0].step.date,'2027-01-17');
+ assert.equal(agendaSteps([c],'2027-01-17')[0].step.date,'2027-01-17');
+ assert.equal(agendaSteps([c],'2027-02-01')[0].step.date,'2027-03-15');
 });
