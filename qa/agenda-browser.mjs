@@ -33,6 +33,11 @@ try{
   assert.match(await page.locator('[data-contest-action="agenda"][data-id="b"]').textContent(),/isenção/);
   assert.match(await page.locator('[data-contest-action="agenda"][data-id="d"]').textContent(),/Sem próximos prazos/);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal scroll');
+  const geometry=await page.locator('.agenda-step').evaluateAll(cards=>cards.map(card=>({x:card.getBoundingClientRect().x,y:card.getBoundingClientRect().y,bottom:card.getBoundingClientRect().bottom})));
+  assert.ok(geometry.every((card,i)=>i===0||card.y>=geometry[i-1].bottom&&Math.abs(card.x-geometry[0].x)<1),'cards stacked vertically');
+  assert.equal(await page.locator('.agenda-countdown b').first().textContent(),'5');
+  assert.equal(await page.locator('.agenda-date').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(36, 76, 99)');
+
   await page.screenshot({path:'.work/agenda/expanded-'+width+'.png'});
   await page.locator('#agenda-toggle').click();assert.equal(await page.locator('#next-deadline').isVisible(),false);
   assert.equal(await page.locator('#agenda-toggle').getAttribute('aria-expanded'),'false');

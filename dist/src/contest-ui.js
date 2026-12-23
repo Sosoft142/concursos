@@ -79,11 +79,17 @@ function renderAgenda(contests) {
   grid.innerHTML=rows.map(({contest,step})=>{
     const name=contest.curto||contest.titulo||'Concurso';
     const days=step?Math.round((Date.parse(step.date)-Date.parse(today))/86400000):null;
-    const tag=days===0?'Hoje':days===1?'Amanhã':days!==null?'Em '+days+' dias':'';
-    return `<button type="button" class="agenda-step" style="--ac:${app.corVar(contest.cor)}" data-contest-action="agenda" data-id="${app.ea(contest.id)}" title="Ver cronograma de ${app.ea(name)}">
-      <span class="agenda-detail"><strong>${app.tx(name)}</strong><span class="agenda-label">${app.tx(step?.label||'Sem próximos prazos cadastrados')}</span></span>
-      ${step?`<span class="agenda-date ${days<=3?'urgent':''}"><time datetime="${step.date}">${app.brDate(step.date)}</time><small>${tag}</small></span>`:''}
-      <span class="agenda-arrow" aria-hidden="true">${app.ic('i8')}</span>
+    const countdown=days===0?'<b>Hoje</b>':days===1?'<b>1</b><span>dia</span>':days!==null?`<b>${days}</b><span>dias</span>`:'<b>—</b>';
+    return `<button type="button" class="agenda-step" data-contest-action="agenda" data-id="${app.ea(contest.id)}" title="Ver cronograma de ${app.ea(name)}">
+      <span class="agenda-detail">
+        <span class="agenda-step-kicker">Próximo passo</span>
+        <strong>${app.tx(name)}</strong>
+        <span class="agenda-label">${app.tx(step?.label||'Sem próximos prazos cadastrados')}</span>
+      </span>
+      <span class="agenda-date ${days===0?'today':''}">
+        <span class="agenda-countdown">${countdown}</span>
+        ${step?`<time datetime="${step.date}">${app.brDate(step.date)}</time>`:'<span class="agenda-date-missing">A definir</span>'}
+      </span>
     </button>`;
   }).join('')||'<p class="agenda-empty">Nenhum concurso ativo.</p>';
   syncAgendaDisclosure();

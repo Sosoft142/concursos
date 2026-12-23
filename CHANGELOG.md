@@ -1,5 +1,8 @@
 # Histórico
 
+## 0.35.17 — 23/12/2026
+- Agenda recupera o visual anterior em branco e azul-petróleo, incluindo a fonte de destaque e a contagem regressiva; cartões mais baixos e empilhados em todas as larguras.
+
 ## 0.35.16 — 23/12/2026
 - Agenda compacta com o próximo passo de cada concurso ativo, incluindo eventos do cronograma além de inscrições e provas.
 - Recolher/expandir junto ao título, lembrando a escolha no aparelho; atalho de cada cartão para o cronograma.
