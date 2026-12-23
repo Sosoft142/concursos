@@ -40,7 +40,7 @@ app.renderIbgePlan = function () {
   document.body.classList.toggle('ibge-active',!!ctx);
   const label=document.getElementById('home-tab-label');if(label)label.textContent=ctx?'Meu plano':'Concursos';
   const empty=!app.CCT().length;
-  const hero=document.getElementById('hero');if(hero)hero.hidden=!!ctx||empty;
+  const hero=document.getElementById('hero');if(hero)hero.hidden=empty;
   const welcome=document.getElementById('bemvindo');if(welcome)welcome.hidden=!!ctx||!empty;
   // A contest-specific plan is visible only while its contest is active.
   home.hidden=full.hidden=!ctx;

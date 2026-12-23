@@ -82,3 +82,40 @@ export function nextDeadline(contests, today, end=registrationEnd, start=registr
   }
   return next;
 }
+
+// Each active contest gets its own next dated action, using the complete
+// timeline (including waivers, results and post-exam steps). Keep the existing
+// registration/date logic as fallback for older or manually entered fichas.
+export function agendaSteps(contests,today) {
+  const labels={'registration-open':'Próxima abertura de inscrições','registration':'Prazo de inscrição','registration-started':'Início das inscrições'};
+  const result=[];
+  for(const contest of contests){
+    if(contest.arquivado)continue;
+    let step=null;
+    const consider=(date,label,kind)=>{
+      if(validIso(date)&&date>=today&&(!step||date<step.date))step={date,label,kind};
+    };
+    const registration=registrationDate(contest,today);
+    if(registration)consider(registration.date,labels[registration.kind],registration.kind);
+    const exam=isoDate(contest.prova);
+    const examRows=(contest.cronograma||[]).filter(row=>row?.exam);
+    // Prefer specific labels from the timeline over the generic exam fallback.
+    for(const row of contest.cronograma||[]){
+      if(!row||!String(row.label||'').trim())continue;
+      const kind=registrationRow(row);
+      if(kind)continue; // canonical start/end above; no duplicate or stale registration
+      const label=normalize(row.label);
+      if(contest.inscrita&&/\bisencao\b/.test(label)&&/\b(pedido|solicitacao|inicio|fim|prazo|periodo)\b/.test(label)&&!/\b(resultado|recurso)\b/.test(label))continue;
+      // Some imported fichas combine registration and exemption in one row.
+      if(contest.inscrita&&/\binscri(cao|coes)\b/.test(label)&&/\bisencao\b/.test(label)&&!/\b(resultado|recurso)\b/.test(label))continue;
+      const start=isoDate(row.start),end=isoDate(row.end)||isoDate(row.d);
+      const date=start&&start>=today&&(!end||start<=end)?start:end;
+      if(row.exam&&exam&&examRows.length===1&&date!==exam)continue; // prefer the explicit date for a single exam
+      if(step?.date===date&&step.kind==='registration-open'&&/\binscri(cao|coes)\b/.test(label)&&/\bisencao\b/.test(label))step.label=String(row.label).trim();
+      else consider(date,String(row.label).trim(),row.exam?'exam':'timeline');
+    }
+    consider(exam,'Próxima prova','exam');
+    result.push({contest,step});
+  }
+  return result.sort((a,b)=>(a.step?.date||'9999-12-31').localeCompare(b.step?.date||'9999-12-31'));
+}

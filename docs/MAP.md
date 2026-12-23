@@ -9,7 +9,7 @@
 | Entrada e inicialização | `dist/src/app.js`, `bootstrap.js`, `state.js` | sintaxe, imports, regressão de dados |
 | Plano IBGE, rotina, calendário e perfil incorporado | `dist/src/ibge-plan.js`, `ibge-ui.js`, `ibge-data.js`, `dist/plan.css` | `ibge-plan.test.mjs`, `ibge-persistence.test.mjs`, navegador |
 | Dados, datas e formatação | `dist/src/domain.js` | `data.test.mjs` |
-| Busca e próximo prazo | `dist/src/catalog.js` | `catalog.test.mjs` |
+| Busca e próximos passos por concurso | `dist/src/catalog.js` | `catalog.test.mjs` |
 | Cartões e gerenciamento | `dist/src/contest-ui.js` | `contest-rendering.test.mjs`, navegador |
 | Importação de arquivos e pacotes de matérias | `dist/src/importing.js`, `import-ui.js` | `importing.test.mjs`, navegador |
 | Persistência, migração e backup | `dist/src/repository.js`, `snapshots.js` | `data.test.mjs`, `checkup.test.mjs` |
