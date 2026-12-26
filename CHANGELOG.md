@@ -1,5 +1,8 @@
 # Histórico
 
+## 0.35.19 — 26/12/2026
+- Restauração local e remota confirma releitura e preserva original corrompido antes de substituir.
+
 ## 0.35.18 — 26/12/2026
 - Confirmação de gravação local e proteção de respostas atrasadas da sincronização.
 

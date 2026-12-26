@@ -7,7 +7,7 @@ function run(label, command, args) {
   const result=spawnSync(command,args,{encoding:'utf8',maxBuffer:16*1024*1024});
   const output=(result.stdout||'')+(result.stderr||'')+(result.error?.message||'');
   log.push(`## ${label}\n${output}`);
-  if(result.status!==0){failed=true;console.error(`${label}: FALHOU\n${output.slice(-5000)}`);}
+  if(result.status!==0){failed=true;console.error(`${label}: FALHOU\n${output}`);}
   else console.log(`${label}: aprovado`);
 }
 run('Preparação estática',process.execPath,['scripts/build.mjs']);

@@ -164,11 +164,12 @@ test('cópia local protegida pode ser exportada integralmente sem virar backup v
  assert.equal(app.bkTexto(),original);app.saveS({noSync:true});assert.equal(store.get(app.LSK),original);
 });
 test('baixar documentos legados recupera sessão bloqueada e libera gravação',async()=>{
- app.carregarEstado('{');const remote=snapshot('restored');remote.d.docs=[{n:'Edital',u:'https://example.test/edital',ic:'i15'}];
+ store.set(app.LSK,'{');app.carregarEstado('{');const remote=snapshot('restored');remote.d.docs=[{n:'Edital',u:'https://example.test/edital',ic:'i15'}];
  app.gh=async()=>gist(remote);await app.syncBaixar();
  assert.equal(app.syncState,'on');assert.equal(app.arranqueCorrompido,false);assert.equal(app.estadoOriginal,null);
  assert.equal(app.S.t['lp:0'].e,'2026-11-01');assert.equal(app.DADOS.docs[0].n,'Edital');
  assert.deepEqual(JSON.parse(store.get(app.LSK)).d.docs,remote.d.docs);
+ assert.equal(store.get(app.LSK+':recovery'),'{');
 });
 test('incompatibilidade em identificador obrigatório informa o campo sem remover dados',()=>{
  const data=snapshot();data.d.materias=[{n:'Sem ID',t:[]}];app.carregarEstado(JSON.stringify(data));
@@ -180,3 +181,7 @@ test('envio de sessão protegida explica o bloqueio e não toca na nuvem',async(
 });
 
 test('gravação silenciosamente recusada não confirma persistência nem agenda envio',()=>{localStorage.setItem=()=>{};app.saveS();assert.equal(app.persistOk,false);assert.ok(!requests.includes('schedule'));});
+
+test('download com gravação silenciosamente recusada mantém dados e revisão anteriores',()=>{const before=clone(app.S),data=clone(app.DADOS);localStorage.setItem=()=>{};assert.throws(()=>app.aplicarRemoto(snapshot('unconfirmed')));assert.deepEqual(app.S,before);assert.deepEqual(app.DADOS,data);assert.equal(app.lastSyncedAt,'base');});
+
+test('aba desatualizada não substitui gravação mais recente',()=>{const raw=JSON.stringify({t:{},d:{concursos:[{id:'a'}],materias:[]}});store.set(app.LSK,raw);app.carregarEstado(raw);app.DADOS=app.S.d;app.arranqueVazio=false;const newRaw=JSON.stringify({t:{},d:{concursos:[{id:'b'}],materias:[]}});store.set(app.LSK,newRaw);app.saveS();assert.equal(store.get(app.LSK),newRaw);assert.equal(app.persistOk,false);assert.ok(!requests.includes('schedule'));});
