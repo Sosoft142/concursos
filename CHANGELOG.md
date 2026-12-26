@@ -1,5 +1,8 @@
 # Histórico
 
+## 0.35.21
+- Combinação de alterações independentes entre aparelhos, com base na última cópia confirmada.
+
 ## 0.35.20 — 26/12/2026
 - Bloqueio de envio manual ou pendente quando o armazenamento local não confirmou a gravação.
 

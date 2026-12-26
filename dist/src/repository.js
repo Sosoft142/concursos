@@ -156,7 +156,7 @@ app.saveS = function (o) {
      vazia. Gravar agora apagaria tudo. */
   if (app.guardaBloqueia()) {if(app.persistOk===false){const el=document.getElementById('pn-save');if(el){el.textContent='Dados não confirmados. Exporte um backup antes de recarregar.';el.hidden=false;el.className='pn-save erro';}}return;}
   if (!o.noStamp) {
-    app.S.at = new Date().toISOString();
+    app.S.at = new Date(Math.max(Date.now(),(Date.parse(app.S.at)||0)+1)).toISOString();
     if (typeof app.dataUpdatedAt !== 'undefined') app.dataUpdatedAt = app.S.at;
   }
   try {

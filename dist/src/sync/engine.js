@@ -3,9 +3,12 @@ import '../../suite-sync.js';
 import '../../suite-ui.js';
 import {isFullSnapshot,validateSnapshot} from '../snapshots.js';
 
-const cloudKey=globalThis.RetomarSuite.createRecoveryKey("concursos");
+const cloudKey=globalThis.RetomarSuite.createRecoveryKey("concursos"),syncMerge=globalThis.RetomarSuite;
+const baseKey='ocdf:sync:base-v1';
+const rememberBase=p=>syncMerge.rememberBase(localStorage,baseKey,app.gistId,p);
+const loadBase=()=>syncMerge.readBase(localStorage,baseKey,app.gistId,app.lastSyncedAt);
 let connectionEpoch = 0, syncChecked=false, syncConnectError=false;
-function contentRevision() {return JSON.stringify([app.S.t,app.S.qzl,app.S.cy,app.S.fc,app.DADOS]);}
+function contentRevision() {return JSON.stringify([app.S.t,app.S.qzl,app.S.cy,app.S.fc,app.S.ui,app.DADOS]);}
 function revision() {return {at:app.dataUpdatedAt,content:contentRevision()};}
 function changed(before) {return before.at!==app.dataUpdatedAt||before.content!==contentRevision();}
 function current(operation) {return operation.epoch===connectionEpoch&&operation.token===app.syncToken;}
@@ -136,10 +139,10 @@ app.conteudoDoGist = function (g) {
     return null;
   }
 };
-app.corpoDoGist = function () {
+app.corpoDoGist = function (value=app.payload()) {
   var files = {};
   files[app.GIST_FILE] = {
-    content: JSON.stringify(app.payload(), null, 2)
+    content: JSON.stringify(value, null, 2)
   };
   return {
     description: app.gistDesc(),
@@ -151,7 +154,7 @@ app.aplicarRemoto = function (value) {
   const next=app.prepararEstado(value,true);
   next.at=value.updatedAt||app.nowISO();
   app.persistirEstado(next);
-  app.lastSyncedAt=next.at;app.syncAt=app.nowISO();app.saveSync();
+  rememberBase(value);app.lastSyncedAt=next.at;app.syncAt=app.nowISO();app.saveSync();
   return true;
 };
 app.syncFalhou = function (error) {
@@ -169,20 +172,26 @@ app.syncEnviar = async function (force=false) {
     const gist=await app.gh('/gists/'+operation.gist);if(!current(operation))return;
     const remote=await remoteFrom(gist);if(!current(operation))return;
     const remoteAt=remote.updatedAt||'';
-    if(!force&&remote.d.concursos.length&&!app.CCT().length) {
+    if(!force&&remote.d.concursos.length&&!app.CCT().length&&!loadBase()) {
       conflict('Este aparelho está sem concursos e a nuvem tem '+remote.d.concursos.length+'. Não enviei nada. Use Baixar para recuperar ou Manter o deste aparelho para confirmar a exclusão.');return;
     }
     const unknown=!app.lastSyncedAt&&remoteAt!==app.dataUpdatedAt;
-    if(!force&&(!remoteAt||unknown||app.lastSyncedAt&&remoteAt!==app.lastSyncedAt)) {conflict();return;}
-    // Freeze both the payload and its revision before starting PATCH. Edits made
-    // while it is in flight remain pending and get their own subsequent upload.
     if(app.persistOk===false||!app.checkLocalBaseline()){conflict('Outra aba alterou os dados. Exporte um backup e recarregue antes de enviar.');return;}
-    const before=revision(),body=app.corpoDoGist();
-    const sentAt=JSON.parse(body.files[app.GIST_FILE].content).updatedAt;
+    const before=revision(),local=JSON.parse(JSON.stringify(app.payload())),base=loadBase();let target=local,combined=false;
+    if(!force&&(!remoteAt||unknown||app.lastSyncedAt&&remoteAt!==app.lastSyncedAt||(base&&!syncMerge.sameSnapshot(base,remote)))){
+      if(!base||hasDraft()){conflict();return;}
+      try{target=syncMerge.mergeSnapshots(base,local,remote);validateSnapshot(target,{complete:true});combined=true;}catch(e){conflict(e.message);return;}
+    }else if(!force&&remoteAt===app.lastSyncedAt)rememberBase(remote);
+    const body=app.corpoDoGist(target),sentAt=target.updatedAt;
     await app.gh('/gists/'+operation.gist,{method:'PATCH',body});if(!current(operation))return;
-    app.lastSyncedAt=sentAt;app.syncAt=app.nowISO();app.syncState='on';app.syncMsg='';syncChecked=true;app.saveSync();
+    if(combined){
+      if(changed(before)||hasDraft()||!app.checkLocalBaseline()){app.syncState='on';finish(operation);app.agendarSync();return;}
+      if(!app.aplicarRemoto(target))throw Error('Não foi possível confirmar a combinação.');
+      renderRemote();
+    }else{rememberBase(target);app.lastSyncedAt=sentAt;app.syncAt=app.nowISO();app.saveSync();}
+    app.syncState='on';app.syncMsg='';syncChecked=true;
     finish(operation);
-    if(changed(before))app.agendarSync();
+    if(!combined&&changed(before))app.agendarSync();
   } catch(error) {if(current(operation))app.syncFalhou(error);}
   finally {finish(operation);}
 };
@@ -213,11 +222,15 @@ app.syncAoAbrir = async function () {
     const remote=await remoteFrom(gist);if(!current(operation))return;
     const remoteAt=remote.updatedAt||'';
     const localChanged=!!(app.dataUpdatedAt&&app.dataUpdatedAt!==app.lastSyncedAt)||!app.lastSyncedAt&&!app.estadoVirgem();
-    const remoteChanged=!app.lastSyncedAt||remoteAt!==app.lastSyncedAt;
-    if(remoteChanged&&(localChanged||changed(operation.revision)||hasDraft())&&!app.arranqueCorrompido) {conflict();return;}
+    const base=loadBase(),remoteChanged=!app.lastSyncedAt||remoteAt!==app.lastSyncedAt||!!(base&&!syncMerge.sameSnapshot(base,remote));
+    if(remoteChanged&&(localChanged||changed(operation.revision)||hasDraft())&&!app.arranqueCorrompido) {
+      if(loadBase()&&!hasDraft()){finish(operation);return await app.syncEnviar(false);}
+      conflict();return;
+    }
     if(remoteChanged||app.arranqueCorrompido) {
       app.aplicarRemoto(remote);app.syncState='on';app.syncMsg='';syncChecked=true;renderRemote();return;
     }
+    rememberBase(remote);
     if(localChanged) {finish(operation);return await app.syncEnviar(false);}
     app.syncState='on';app.syncMsg='';app.syncAt=app.nowISO();syncChecked=true;app.saveSync();
   } catch(error) {if(current(operation))app.syncFalhou(error);}
@@ -248,7 +261,7 @@ app.syncConectar = async function () {
       const before=revision(),body={public:false,description:app.gistDesc(),files:app.corpoDoGist().files};
       const sentAt=JSON.parse(body.files[app.GIST_FILE].content).updatedAt;
       const gist=await app.gh('/gists',{method:'POST',body});if(!current(operation))return;
-      app.gistId=gist.id;app.lastSyncedAt=sentAt;app.syncAt=app.nowISO();
+      app.gistId=gist.id;rememberBase(JSON.parse(body.files[app.GIST_FILE].content));app.lastSyncedAt=sentAt;app.syncAt=app.nowISO();
       if(!changed(before)) {app.dataUpdatedAt=sentAt;app.S.at=sentAt;app.saveS({noStamp:true,noSync:true});}
       app.saveSync();app.syncMsg='Conectado! A cópia deste aparelho foi enviada.';
     }
