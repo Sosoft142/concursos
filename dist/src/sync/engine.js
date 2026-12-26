@@ -160,7 +160,7 @@ app.syncFalhou = function (error) {
 };
 app.syncEnviar = async function (force=false) {
   if(app.syncState==='off'||!app.syncToken||!app.gistId)return;
-  if(app.arranqueDuvidoso||app.arranqueCorrompido||!app.checkLocalBaseline()){
+  if(app.arranqueDuvidoso||app.arranqueCorrompido||app.persistOk===false||!app.checkLocalBaseline()){
     app.syncState='erro';app.syncMsg='O envio está bloqueado porque os dados locais ainda não foram abertos. A cópia da nuvem foi preservada. Baixe a cópia da nuvem ou copie um backup dos dados locais.';
     app.renderPill();app.syncModalMsg();return;
   }
@@ -176,7 +176,7 @@ app.syncEnviar = async function (force=false) {
     if(!force&&(!remoteAt||unknown||app.lastSyncedAt&&remoteAt!==app.lastSyncedAt)) {conflict();return;}
     // Freeze both the payload and its revision before starting PATCH. Edits made
     // while it is in flight remain pending and get their own subsequent upload.
-    if(!app.checkLocalBaseline()){conflict('Outra aba alterou os dados. Exporte um backup e recarregue antes de enviar.');return;}
+    if(app.persistOk===false||!app.checkLocalBaseline()){conflict('Outra aba alterou os dados. Exporte um backup e recarregue antes de enviar.');return;}
     const before=revision(),body=app.corpoDoGist();
     const sentAt=JSON.parse(body.files[app.GIST_FILE].content).updatedAt;
     await app.gh('/gists/'+operation.gist,{method:'PATCH',body});if(!current(operation))return;
@@ -199,7 +199,7 @@ app.syncBaixar = async function () {
   finally {finish(operation);}
 };
 app.agendarSync = function () {
-  if(!['on','erro'].includes(app.syncState)||!app.syncToken||!app.gistId||app.arranqueDuvidoso||app.arranqueCorrompido)return;
+  if(!['on','erro'].includes(app.syncState)||!app.syncToken||!app.gistId||app.arranqueDuvidoso||app.arranqueCorrompido||app.persistOk===false)return;
   clearTimeout(app.syncTimer);syncChecked=false;
   app.syncTimer=setTimeout(()=>{app.syncTimer=null;app.syncEnviar(false);},2500);
   app.renderPill();

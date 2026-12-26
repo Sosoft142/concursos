@@ -1,5 +1,8 @@
 # Histórico
 
+## 0.35.20 — 26/12/2026
+- Bloqueio de envio manual ou pendente quando o armazenamento local não confirmou a gravação.
+
 ## 0.35.19 — 26/12/2026
 - Restauração local e remota confirma releitura e preserva original corrompido antes de substituir.
 
