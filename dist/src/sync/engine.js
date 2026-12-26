@@ -281,7 +281,7 @@ app.renderPill = function () {
     var label = ({local:'Não conectado',pending:'Envio pendente',syncing:'Sincronizando',confirmed:'Sincronizado',error:'Sincronização não confirmada'})[kind];
     p.dataset.syncState=kind;
     const dateLabel=connected&&app.syncAt?'Última sincronização confirmada neste aparelho: '+new Date(app.syncAt).toLocaleString('pt-BR'):'Nenhuma sincronização confirmada neste aparelho.';
-    document.querySelectorAll('[data-suite-sync-date]').forEach(el=>{if(el.textContent!==dateLabel)el.textContent=dateLabel;});
+    (document.querySelectorAll?.('[data-suite-sync-date]')||[]).forEach(el=>{if(el.textContent!==dateLabel)el.textContent=dateLabel;});
     p.setAttribute('aria-busy',String(kind==='syncing'));
     p.setAttribute('aria-label',label+'. '+detail+' Abrir sincronização.');
 };

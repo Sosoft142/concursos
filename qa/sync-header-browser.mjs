@@ -153,7 +153,14 @@ try{
   console.log('PASS: '+width+'px, grupo de aparência e opções');
 
   if(width===768){
-   await page.locator('.suite-settings .modal-h .icon-btn').first().click();
+   const [download]=await Promise.all([page.waitForEvent('download'),page.locator('[data-settings-backup="download"]').click()]);
+   const backup=JSON.parse(await readFile(await download.path(),'utf8'));assert.ok(backup.d&&backup.v===2);assert.equal(Object.hasOwn(backup,'token'),false);
+   await gear.click();await page.locator('#eds-sync > summary').click();
+   const [chooser]=await Promise.all([page.waitForEvent('filechooser'),page.locator('[data-settings-backup="restore"]').click()]);
+   const before=await page.evaluate(()=>localStorage.getItem('ocdf-prep'));const dialogueCount=dialogs.length;
+   await chooser.setFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{')});
+   await page.waitForTimeout(250);assert.ok(dialogs.length>dialogueCount);assert.equal(await page.evaluate(()=>localStorage.getItem('ocdf-prep')),before);
+   await gear.click();await page.locator('.suite-settings .modal-h .icon-btn').first().click();
    // A janela não fecha por clique fora; Escape deve usar a confirmação do próprio editor.
    await page.locator('button[onclick="edNovo()"]:visible').first().click();
    const editor=page.locator('#modal-root .modal');
