@@ -180,3 +180,7 @@ test('envio de sessão protegida explica o bloqueio e não toca na nuvem',async(
 });
 
 test('gravação silenciosamente recusada não confirma persistência nem agenda envio',()=>{localStorage.setItem=()=>{};app.saveS();assert.equal(app.persistOk,false);assert.ok(!requests.includes('schedule'));});
+
+test('download com gravação silenciosamente recusada mantém dados e revisão anteriores',()=>{const before=clone(app.S),data=clone(app.DADOS);localStorage.setItem=()=>{};assert.throws(()=>app.aplicarRemoto(snapshot('unconfirmed')));assert.deepEqual(app.S,before);assert.deepEqual(app.DADOS,data);assert.equal(app.lastSyncedAt,'base');});
+
+test('aba desatualizada não substitui gravação mais recente',()=>{const raw=JSON.stringify({t:{},d:{concursos:[{id:'a'}],materias:[]}});store.set(app.LSK,raw);app.carregarEstado(raw);app.DADOS=app.S.d;app.arranqueVazio=false;const newRaw=JSON.stringify({t:{},d:{concursos:[{id:'b'}],materias:[]}});store.set(app.LSK,newRaw);app.saveS();assert.equal(store.get(app.LSK),newRaw);assert.equal(app.persistOk,false);assert.ok(!requests.includes('schedule'));});

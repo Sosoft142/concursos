@@ -1,6 +1,12 @@
 import { app } from './state.js';
 import {validateSnapshot} from './snapshots.js';
 
+// Track the exact storage revision, not only the timestamp in the visible form.
+app.markLocalBaseline = function (raw) { app.localSource=localStorage;app.localBaseline=raw; };
+app.checkLocalBaseline = function () {
+  try {return app.localSource!==localStorage || localStorage.getItem(app.LSK)===app.localBaseline;}
+  catch {return false;}
+};
 app.armazenamentoVivo = function () {
   try {
     localStorage.setItem('ocdf-sonda', '1');
@@ -40,6 +46,7 @@ app.guardaAdotar = function (A) {
   if (typeof app.dataUpdatedAt !== 'undefined' && app.S.at) app.dataUpdatedAt = app.S.at;
   app.arranqueDuvidoso = false;
   app.gravacaoPendente = false;
+  app.markLocalBaseline(localStorage.getItem(app.LSK));
   app.renderTudo();
   if (!app.guardaAvisou) {
     app.guardaAvisou = true;
@@ -54,8 +61,8 @@ app.guardaBloqueia = function () {
   }
   /* só protege a sessão que ABRIU vazia. Quem abriu com dados e apagou tudo
      fez isso de propósito — apagar é um direito, e a trava não pode impedir. */
-  if (!app.arranqueVazio) return false;
-  if (!app.estadoVirgem()) return false;
+  if (!app.arranqueVazio) {if(!app.checkLocalBaseline()){app.persistOk=false;app.gravacaoPendente=true;return true;}return false;}
+  if (!app.estadoVirgem()) {if(!app.checkLocalBaseline()){app.persistOk=false;app.gravacaoPendente=true;return true;}return false;}
   var atual = null;
   try {
     atual = localStorage.getItem(app.LSK);
@@ -147,7 +154,7 @@ app.saveS = function (o) {
   app.S.d = app.DADOS;
   /* arranque duvidoso: segura a gravação até saber se a loja está mesmo
      vazia. Gravar agora apagaria tudo. */
-  if (app.guardaBloqueia()) return;
+  if (app.guardaBloqueia()) {if(app.persistOk===false){const el=document.getElementById('pn-save');if(el){el.textContent='Dados não confirmados. Exporte um backup antes de recarregar.';el.hidden=false;el.className='pn-save erro';}}return;}
   if (!o.noStamp) {
     app.S.at = new Date().toISOString();
     if (typeof app.dataUpdatedAt !== 'undefined') app.dataUpdatedAt = app.S.at;
@@ -156,6 +163,7 @@ app.saveS = function (o) {
     var encoded = JSON.stringify(app.S);
     localStorage.setItem(app.LSK, encoded);
     app.persistOk = localStorage.getItem(app.LSK) === encoded;
+    if(app.persistOk)app.markLocalBaseline(encoded);
   } catch (e) {
     app.persistOk = false;
   }
@@ -236,7 +244,16 @@ app.prepararEstado = function (value, complete = false) {
   return next;
 };
 app.persistirEstado = function (next) {
-  try {localStorage.setItem(app.LSK, JSON.stringify(next));}
+  try {
+    if(!app.checkLocalBaseline())throw Error('Outra aba alterou os dados. Exporte antes de recarregar.');
+    if(app.arranqueCorrompido && typeof app.estadoOriginal==='string'){
+      const recovery=app.LSK+':recovery';localStorage.setItem(recovery,app.estadoOriginal);
+      if(localStorage.getItem(recovery)!==app.estadoOriginal)throw Error('Original não preservado');
+    }
+    const raw=JSON.stringify(next);localStorage.setItem(app.LSK,raw);
+    if(localStorage.getItem(app.LSK)!==raw)throw Error('Gravação não confirmada');
+    app.markLocalBaseline(raw);
+  }
   catch {app.persistOk=false;throw new Error('O navegador não conseguiu salvar os dados. Libere espaço e tente novamente. A cópia anterior foi mantida.');}
   app.S=next;app.DADOS=next.d;app.persistOk=true;
   app.estadoOriginal=null;app.erroDados='';
@@ -245,6 +262,7 @@ app.persistirEstado = function (next) {
 };
 app.carregarEstado = function (raw) {
   try {
+    app.markLocalBaseline(raw);
     app.S=raw==null?{}:app.prepararEstado(JSON.parse(raw));
     app.arranqueCorrompido=false;app.estadoOriginal=null;app.erroDados='';
     if(raw!=null)app.persistOk=true;
