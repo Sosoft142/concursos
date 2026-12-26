@@ -164,11 +164,12 @@ test('cópia local protegida pode ser exportada integralmente sem virar backup v
  assert.equal(app.bkTexto(),original);app.saveS({noSync:true});assert.equal(store.get(app.LSK),original);
 });
 test('baixar documentos legados recupera sessão bloqueada e libera gravação',async()=>{
- app.carregarEstado('{');const remote=snapshot('restored');remote.d.docs=[{n:'Edital',u:'https://example.test/edital',ic:'i15'}];
+ store.set(app.LSK,'{');app.carregarEstado('{');const remote=snapshot('restored');remote.d.docs=[{n:'Edital',u:'https://example.test/edital',ic:'i15'}];
  app.gh=async()=>gist(remote);await app.syncBaixar();
  assert.equal(app.syncState,'on');assert.equal(app.arranqueCorrompido,false);assert.equal(app.estadoOriginal,null);
  assert.equal(app.S.t['lp:0'].e,'2026-11-01');assert.equal(app.DADOS.docs[0].n,'Edital');
  assert.deepEqual(JSON.parse(store.get(app.LSK)).d.docs,remote.d.docs);
+ assert.equal(store.get(app.LSK+':recovery'),'{');
 });
 test('incompatibilidade em identificador obrigatório informa o campo sem remover dados',()=>{
  const data=snapshot();data.d.materias=[{n:'Sem ID',t:[]}];app.carregarEstado(JSON.stringify(data));
