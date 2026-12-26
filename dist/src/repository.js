@@ -273,9 +273,21 @@ app.carregarEstado = function (raw) {
 };
 app.bkImport = function () {
   const text=prompt('Cole aqui o backup salvo:');
-  if(!text)return;
+  if(text)app.bkRestoreText(text,false);
+};
+app.bkDownload = function () {
+  const blob=new Blob([app.bkTexto()],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='concursos-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+app.bkChooseFile = function () {
+  const input=document.createElement('input');input.type='file';input.accept='.json,application/json';
+  input.addEventListener('change',async()=>{const file=input.files?.[0];if(!file)return;try{app.bkRestoreText(await file.text(),true);}catch(error){alert('Não foi possível ler o arquivo. Nenhum dado foi substituído.');}} ,{once:true});input.click();
+};
+app.bkRestoreText = function (text,confirmReplace=true) {
+  if(!text)return false;
   try {
     const next=app.prepararEstado(JSON.parse(text));
+    if(confirmReplace&&!confirm('Restaurar este backup e substituir os dados locais? Guarde uma cópia dos dados atuais antes de continuar.'))return false;
     next.at=new Date().toISOString();
     app.persistirEstado(next);
     app.agendarSync?.();
@@ -283,8 +295,10 @@ app.bkImport = function () {
     app.renderTudo();
     app.togglePainel(app.S.ui.pn3 !== 0);
     alert('Progresso restaurado!\n\n• '+app.CC().length+' concursos\n• '+Object.keys(app.S.fc).length+' flashcards com histórico\n• '+Object.keys(app.S.t).length+' tópicos marcados na lista do edital');
+    return true;
   } catch(error) {
-    alert(error instanceof SyntaxError?'Não consegui ler esse backup — confira se colou o texto completo.':error.message);
+    alert(error instanceof SyntaxError?'Não consegui ler esse backup — confira se o JSON está completo.':error.message);
+    return false;
   }
 };
 

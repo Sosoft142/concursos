@@ -1,5 +1,8 @@
 # Histórico
 
+## 0.35.22 — 26/12/2026
+- Configurações no padrão da suíte, mantendo o tema claro, acesso a backup JSON por arquivo com validação e confirmação de restauração, e opções de copiar/colar preservadas.
+
 ## 0.35.21
 - Combinação de alterações independentes entre aparelhos, com base na última cópia confirmada.
 

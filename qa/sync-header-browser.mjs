@@ -137,7 +137,8 @@ try{
   }
 
   // Etapa 3: aparência na janela/página real, sem modificar configurações.
-  const appearance=page.locator('#eds-cor');
+  const appearance=page.locator('#eds-cor');await appearance.locator(':scope > summary').click();
+  const sync=page.locator('#eds-sync');await sync.locator(':scope > summary').click();assert.ok(await sync.locator('[data-suite-sync-label]').isVisible());assert.ok(await sync.locator('[data-settings-backup="download"]').isVisible());assert.ok(await sync.locator('[data-settings-backup="restore"]').isVisible());assert.ok(await page.locator('.suite-version').isVisible());assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await appearance.waitFor({state:'visible'});
   assert.equal(await appearance.evaluate(e=>getComputedStyle(e).borderTopLeftRadius),'16px');
   const choices=appearance.locator('.cor-op');

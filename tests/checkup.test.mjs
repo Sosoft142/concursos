@@ -187,3 +187,5 @@ test('download com gravação silenciosamente recusada mantém dados e revisão 
 test('aba desatualizada não substitui gravação mais recente',()=>{const raw=JSON.stringify({t:{},d:{concursos:[{id:'a'}],materias:[]}});store.set(app.LSK,raw);app.carregarEstado(raw);app.DADOS=app.S.d;app.arranqueVazio=false;const newRaw=JSON.stringify({t:{},d:{concursos:[{id:'b'}],materias:[]}});store.set(app.LSK,newRaw);app.saveS();assert.equal(store.get(app.LSK),newRaw);assert.equal(app.persistOk,false);assert.ok(!requests.includes('schedule'));});
 
 test('falha local bloqueia envio pendente e envio manual mesmo depois de ler a nuvem',async()=>{app.persistOk=false;await app.syncEnviar(true);assert.ok(!requests.includes('PATCH'));assert.equal(app.syncState,'erro');});
+
+test('restauração de arquivo exige confirmação e rejeita JSON inválido sem gravar',()=>{const before=clone(app.S);globalThis.confirm=()=>false;assert.equal(app.bkRestoreText(JSON.stringify(snapshot()),true),false);assert.deepEqual(app.S,before);assert.equal(store.has(app.LSK),false);assert.equal(app.bkRestoreText('{',true),false);assert.deepEqual(app.S,before);assert.equal(store.has(app.LSK),false);});

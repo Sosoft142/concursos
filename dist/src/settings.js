@@ -29,8 +29,9 @@ app.aplicarAcento = function () {
 app.edConfig = function () {
   app.CG = JSON.parse(JSON.stringify(app.CFG()));
   app.edOpen = {
-    cor: true,
-    some: true
+    cor: false,
+    some: false,
+    sync: false
   };
   app.cgRender();
 };
@@ -56,10 +57,9 @@ app.cgPrever = function () {
 };
 app.cgRender = function () {
   if (!app.CG) return;
-  /* o estado das seções tem de valer ANTES de montar o HTML: edSec lê
-     edOpen na hora em que constrói */
-  if (app.edOpen.cor === undefined) app.edOpen.cor = true;
-  if (app.edOpen.some === undefined) app.edOpen.some = true;
+  // Capture the native disclosure state before replacing the preview.
+  document.querySelectorAll('.settings-body .suite-category').forEach(el=>{app.edOpen[el.dataset.suiteCategory]=el.open;});
+  const category=(key,title,body,glyph)=>globalThis.RetomarSuite.settingsCategory(key,title,body,glyph,!!app.edOpen[key]).replace('data-suite-category="'+key+'"','id="eds-'+key+'" data-suite-category="'+key+'"');
   var h = app.modalHead('Configurações', 'i23', 'cgFechar()') + '<div class="modal-b settings-body suite-settings">';
   h += app.installPanel.html();
   h += app.edNota('A cor muda na prévia. Salve para aplicar as configurações e incluí-las na sincronização.');
@@ -68,19 +68,23 @@ app.cgRender = function () {
     c += '<button type="button" class="cor-op' + (app.CG.acento === a.id ? ' on' : '') + '" onclick="cgAcento(\'' + a.id + '\')"' + ' aria-pressed="' + (app.CG.acento === a.id ? 'true' : 'false') + '" title="' + app.ea(a.n) + '">' + '<span class="cor-bola" style="background:' + a.cor + '"></span><span class="cor-n">' + app.tx(a.n) + '</span></button>';
   });
   c += '</div>';
-  h += app.edSec('cor', 'Aparência', app.acentoDe(app.CG.acento).n, c);
+  h += category('cor','Aparência',c,'appearance');
   var o = '';
   o += '<p class="hint" style="margin:0 0 12px">Desmarque o que você não usa. A seção some da tela e do menu, e os dados continuam guardados — é só remarcar para ela voltar.</p>';
   app.OCULTAVEIS.forEach(function (s) {
     o += '<label class="chk cfg-l"><input type="checkbox" ' + (app.CG.oculto[s.id] ? '' : 'checked') + ' onchange="cgToggle(\'' + s.id + '\',!this.checked)"/> ' + '<span><b>' + app.tx(s.n) + '</b><span class="cfg-onde">' + app.tx(s.onde) + '</span></span></label>';
   });
-  var n = app.OCULTAVEIS.filter(function (s) {
-    return app.CG.oculto[s.id];
-  }).length;
-  h += app.edSec('some', 'Seções exibidas', n ? n + ' escondida' + (n > 1 ? 's' : '') : 'tudo visível', o);
-  h += '<h3 class="settings-group-title">Dados e sincronização</h3><button type="button" class="btn ghost" onclick="cgCancelar();abrirSync()">Gerenciar conexão</button>';
+  h += category('some','Seções exibidas',o,'preferences');
+  h += category('sync','Dados e sincronização',globalThis.RetomarSuite.settingsSyncSummary()
+    +'<button type="button" class="btn ghost" onclick="cgCancelar();abrirSync()">Gerenciar conexão</button>'
+    +'<h3 class="suite-backup-heading">Cópia de segurança neste aparelho</h3><div class="suite-backup-actions"><button type="button" class="btn ghost" data-settings-backup="download">Baixar backup</button><button type="button" class="btn ghost" data-settings-backup="restore">Restaurar backup</button></div>'
+    +'<details><summary>Onde meus dados ficam?</summary><p class="hint">Os dados são salvos neste aparelho. A conexão com o GitHub mantém uma cópia criptografada. O JSON baixado contém dados legíveis e não inclui o token.</p></details>'
+    +'<details><summary>Mais opções de backup</summary><div class="suite-backup-actions"><button type="button" class="btn ghost" data-settings-backup="copy">Copiar backup</button><button type="button" class="btn ghost" data-settings-backup="paste">Colar backup</button></div></details>','sync');
+  h += '<p class="suite-version">Concursos · Versão '+app.tx(app.APP_VERSAO)+'</p>';
   h += '</div><div class="modal-f"><span class="sp"></span>' + '<button class="btn ghost" onclick="cgCancelar()">Cancelar</button>' + '<button class="btn primary" onclick="cgSalvar()">' + app.ic('i32') + 'Salvar</button></div>';
   app.modalAbrir(h, false);
+  app.renderPill();globalThis.RetomarSuite.updateSettingsSync();
+  document.querySelectorAll('[data-settings-backup]').forEach(button=>button.addEventListener('click',()=>{const action=button.dataset.settingsBackup;app.cgCancelar();if(action==='download')app.bkDownload();else if(action==='restore')app.bkChooseFile();else if(action==='copy')app.bkExport();else app.bkImport();}));
 };
 app.cgCancelar = function () {
   app.CG = null;
