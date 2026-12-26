@@ -16,7 +16,7 @@ beforeEach(()=>{
  globalThis.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
  globalThis.document={getElementById:()=>null,querySelector:()=>null,querySelectorAll:()=>[],body:{style:{}}};
  globalThis.alert=s=>alerts.push(s);globalThis.confirm=()=>{confirmations++;return true;};
- Object.assign(app,{SEED:{decks:[],cards:[],fontes:[],docs:[],metas:{alvo:70},ciclo:{modo:'auto',blocos:[]}},DADOS:clone(snapshot().d),S:{t:{'lp:0':{e:'2026-11-03'}},cy:{},fc:{},qzl:[],ui:{}},LSK:'ocdf-prep',SYNC_KEY:'ocdf:sync',GIST_FILE:'organizador-concursos.json',arranqueDuvidoso:false,arranqueCorrompido:false,arranqueVazio:false,syncState:'on',syncBusy:false,syncTimer:null,syncToken:'fixture-only',gistId:'gist-test',lastSyncedAt:'base',dataUpdatedAt:'base',syncMsg:'',ED:null,renderTudo(){},renderPill(){},syncModalMsg(){},abrirSync(){},salvarUI(){},agendarSync(){requests.push('schedule');}});
+ Object.assign(app,{SEED:{decks:[],cards:[],fontes:[],docs:[],metas:{alvo:70},ciclo:{modo:'auto',blocos:[]}},DADOS:clone(snapshot().d),S:{t:{'lp:0':{e:'2026-11-03'}},cy:{},fc:{},qzl:[],ui:{}},LSK:'ocdf-prep',SYNC_KEY:'ocdf:sync',GIST_FILE:'organizador-concursos.json',persistOk:true,arranqueDuvidoso:false,arranqueCorrompido:false,arranqueVazio:false,syncState:'on',syncBusy:false,syncTimer:null,syncToken:'fixture-only',gistId:'gist-test',lastSyncedAt:'base',dataUpdatedAt:'base',syncMsg:'',ED:null,renderTudo(){},renderPill(){},syncModalMsg(){},abrirSync(){},salvarUI(){},agendarSync(){requests.push('schedule');}});
  app.gh=async(path,options)=>{requests.push(options?.method||'GET');return gist(snapshot('base'));};
 });
 afterEach(()=>{clearTimeout(app.syncTimer);});
@@ -185,3 +185,5 @@ test('gravação silenciosamente recusada não confirma persistência nem agenda
 test('download com gravação silenciosamente recusada mantém dados e revisão anteriores',()=>{const before=clone(app.S),data=clone(app.DADOS);localStorage.setItem=()=>{};assert.throws(()=>app.aplicarRemoto(snapshot('unconfirmed')));assert.deepEqual(app.S,before);assert.deepEqual(app.DADOS,data);assert.equal(app.lastSyncedAt,'base');});
 
 test('aba desatualizada não substitui gravação mais recente',()=>{const raw=JSON.stringify({t:{},d:{concursos:[{id:'a'}],materias:[]}});store.set(app.LSK,raw);app.carregarEstado(raw);app.DADOS=app.S.d;app.arranqueVazio=false;const newRaw=JSON.stringify({t:{},d:{concursos:[{id:'b'}],materias:[]}});store.set(app.LSK,newRaw);app.saveS();assert.equal(store.get(app.LSK),newRaw);assert.equal(app.persistOk,false);assert.ok(!requests.includes('schedule'));});
+
+test('falha local bloqueia envio pendente e envio manual mesmo depois de ler a nuvem',async()=>{app.persistOk=false;await app.syncEnviar(true);assert.ok(!requests.includes('PATCH'));assert.equal(app.syncState,'erro');});
