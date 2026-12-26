@@ -153,8 +153,9 @@ app.saveS = function (o) {
     if (typeof app.dataUpdatedAt !== 'undefined') app.dataUpdatedAt = app.S.at;
   }
   try {
-    localStorage.setItem(app.LSK, JSON.stringify(app.S));
-    app.persistOk = true;
+    var encoded = JSON.stringify(app.S);
+    localStorage.setItem(app.LSK, encoded);
+    app.persistOk = localStorage.getItem(app.LSK) === encoded;
   } catch (e) {
     app.persistOk = false;
   }
@@ -169,7 +170,7 @@ app.saveS = function (o) {
     el.hidden = app.persistOk;
     el.className = 'pn-save' + (app.persistOk ? '' : ' erro');
   }
-  if (!o.noSync && typeof app.agendarSync === 'function') app.agendarSync();
+  if (app.persistOk && !o.noSync && typeof app.agendarSync === 'function') app.agendarSync();
 };
 /* ---- backup manual ---- */
 app.qzlDe = function (o) {

@@ -178,3 +178,5 @@ test('incompatibilidade em identificador obrigatório informa o campo sem remove
 test('envio de sessão protegida explica o bloqueio e não toca na nuvem',async()=>{
  app.arranqueCorrompido=true;await app.syncEnviar();assert.equal(requests.length,0);assert.match(app.syncMsg,/dados locais/);assert.equal(app.syncState,'erro');
 });
+
+test('gravação silenciosamente recusada não confirma persistência nem agenda envio',()=>{localStorage.setItem=()=>{};app.saveS();assert.equal(app.persistOk,false);assert.ok(!requests.includes('schedule'));});
