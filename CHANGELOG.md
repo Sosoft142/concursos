@@ -1,5 +1,8 @@
 # Histórico
 
+## 0.35.18 — 26/12/2026
+- Confirmação de gravação local e proteção de respostas atrasadas da sincronização.
+
 ## 0.35.17 — 23/12/2026
 - Agenda recupera o visual anterior em branco e azul-petróleo, incluindo a fonte de destaque e a contagem regressiva; cartões mais baixos e empilhados em todas as larguras.
 
