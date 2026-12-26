@@ -137,7 +137,8 @@ try{
   }
 
   // Etapa 3: aparência na janela/página real, sem modificar configurações.
-  const appearance=page.locator('#eds-cor');
+  const appearance=page.locator('#eds-cor');await appearance.locator(':scope > summary').click();
+  const sync=page.locator('#eds-sync');await sync.locator(':scope > summary').click();assert.ok(await sync.locator('[data-suite-sync-label]').isVisible());assert.ok(await sync.locator('[data-settings-backup="download"]').isVisible());assert.ok(await sync.locator('[data-settings-backup="restore"]').isVisible());assert.ok(await page.locator('.suite-version').isVisible());assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await appearance.waitFor({state:'visible'});
   assert.equal(await appearance.evaluate(e=>getComputedStyle(e).borderTopLeftRadius),'16px');
   const choices=appearance.locator('.cor-op');
@@ -152,7 +153,14 @@ try{
   console.log('PASS: '+width+'px, grupo de aparência e opções');
 
   if(width===768){
-   await page.locator('.suite-settings .modal-h .icon-btn').first().click();
+   const [download]=await Promise.all([page.waitForEvent('download'),page.locator('[data-settings-backup="download"]').click()]);
+   const backup=JSON.parse(await readFile(await download.path(),'utf8'));assert.ok(backup.d&&backup.v===2);assert.equal(Object.hasOwn(backup,'token'),false);
+   await gear.click();await page.locator('#eds-sync > summary').click();
+   const [chooser]=await Promise.all([page.waitForEvent('filechooser'),page.locator('[data-settings-backup="restore"]').click()]);
+   const before=await page.evaluate(()=>localStorage.getItem('ocdf-prep'));const dialogueCount=dialogs.length;
+   await chooser.setFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{')});
+   await page.waitForTimeout(250);assert.ok(dialogs.length>dialogueCount);assert.equal(await page.evaluate(()=>localStorage.getItem('ocdf-prep')),before);
+   await gear.click();await page.locator('.suite-settings .modal-h .icon-btn').first().click();
    // A janela não fecha por clique fora; Escape deve usar a confirmação do próprio editor.
    await page.locator('button[onclick="edNovo()"]:visible').first().click();
    const editor=page.locator('#modal-root .modal');
