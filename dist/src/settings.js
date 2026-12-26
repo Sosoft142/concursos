@@ -80,6 +80,7 @@ app.cgRender = function () {
     +'<h3 class="suite-backup-heading">Cópia de segurança neste aparelho</h3><div class="suite-backup-actions"><button type="button" class="btn ghost" data-settings-backup="download">Baixar backup</button><button type="button" class="btn ghost" data-settings-backup="restore">Restaurar backup</button></div>'
     +'<details><summary>Onde meus dados ficam?</summary><p class="hint">Os dados são salvos neste aparelho. A conexão com o GitHub mantém uma cópia criptografada. O JSON baixado contém dados legíveis e não inclui o token.</p></details>'
     +'<details><summary>Mais opções de backup</summary><div class="suite-backup-actions"><button type="button" class="btn ghost" data-settings-backup="copy">Copiar backup</button><button type="button" class="btn ghost" data-settings-backup="paste">Colar backup</button></div></details>','sync');
+  h += category('help','Ajuda','<details><summary>Como organizar os estudos?</summary><p class="hint">Abra o concurso para consultar o edital, o cronograma e as matérias. Use a lista de tópicos para registrar o avanço e os flashcards para revisar. Ocultar uma seção não apaga seu progresso.</p></details>','help');
   h += '<p class="suite-version">Concursos · Versão '+app.tx(app.APP_VERSAO)+'</p>';
   h += '</div><div class="modal-f"><span class="sp"></span>' + '<button class="btn ghost" onclick="cgCancelar()">Cancelar</button>' + '<button class="btn primary" onclick="cgSalvar()">' + app.ic('i32') + 'Salvar</button></div>';
   app.modalAbrir(h, false);
