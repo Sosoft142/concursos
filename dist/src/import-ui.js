@@ -51,11 +51,15 @@ function review(text,update=false){
   const keep=duplicate?`<div class="intake-duplicate"><b>${duplicate===1?'Já cadastrado':'Já cadastrados'}</b>
     <p>${data.skipped.map(tx).join(' · ')}</p>
     ${button('update','Revisar atualização')}${!n?button('keep','Manter versão atual'):''}</div>`:'';
+  const unchanged=update&&!topics&&!data.materias.length&&data.concursos.every(c=>{
+    const previous=app.DADOS.concursos.find(old=>old.id===c.id);
+    return previous&&Object.keys(c).every(k=>JSON.stringify(c[k])===JSON.stringify(previous[k]));
+  });
   const confirm=update?'Confirmar atualização':duplicate?'Adicionar só novos':n===1?'Adicionar concurso':'Adicionar '+n+' concursos';
   dialog(update?'Revisar atualização':duplicate&&!n?'Concurso já cadastrado':n===1?'Conferir concurso':'Conferir concursos',
     keep+data.concursos.map(c=>card(c,update)).join('')+summary+
     (update?'<p>O app manterá inscrições, anotações e progresso. Novos tópicos serão acrescentados ao fim da matéria, inclusive quando compartilhada.</p>':''),
-    button(update?'back':'file',update?'Voltar':'Trocar arquivo')+(n?button('apply',confirm,'primary'):''));
+    button(update?'back':'file',update?'Voltar':'Trocar arquivo')+(unchanged?button('keep','Fechar','primary'):n?button('apply',confirm,'primary'):''));
 }
 app.finishContest=function(contest,message){
   const open=()=>{
@@ -84,7 +88,7 @@ function apply(){
   app.migrarDados();app.saveS();app.renderTudo();
   if(!app.persistOk){error('Dados disponíveis só nesta sessão. Libere espaço e faça um backup.');return;}
   const n=data.concursos.length;
-  app.finishContest(data.concursos[0],n===1?(updating?'Concurso atualizado':'Concurso adicionado'):n+' concursos salvos');
+  app.finishContest(data.concursos[0],n===1?(data.updates.length?'Concurso atualizado':'Concurso adicionado'):n+' concursos salvos');
 }
 document.addEventListener('change',async event=>{
   const input=event.target;

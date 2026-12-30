@@ -100,3 +100,9 @@ test('atualizar mantém anotações, inscrição e ordem de tópicos, inclusive 
     assert.deepEqual(next.materias[0],state.materias[0]);
   }
 });
+
+test('IDs repetidos no próprio arquivo não são atualizações locais',()=>{
+  const file=pack();
+  file.concursos.push({...file.concursos[0],titulo:'Outro cargo'});
+  assert.throws(()=>plan(file),/mesmo identificador/);
+});

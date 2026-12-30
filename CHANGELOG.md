@@ -1,5 +1,8 @@
 # Histórico
 
+## 1.01 - 30/12/2026
+- Atualização de ícones e remoção do atalho externo do Silhuetta. Ajuste do subtítulo em telas estreitas e da revisão de fichas repetidas.
+
 ## 0.35.23 - 30/12/2026
 - Cadastro unificado, formulário manual compacto, prévia automática do JSON e atualização opcional de fichas existentes.
 

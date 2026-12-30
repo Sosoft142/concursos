@@ -323,3 +323,6 @@ h1, h2, h3, h4 { letter-spacing: -.035em; }
 .intake-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
 .intake-actions .btn{flex:1 1 auto;min-height:44px;white-space:normal}
 .intake-toast{position:fixed;z-index:9999;bottom:calc(82px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#205749;color:white;padding:12px 18px;border-radius:6px;text-align:center;pointer-events:none}
+
+.top-inner>.brand,.top-inner>.brand>div:last-child{min-width:0}
+.top-inner #brandSub{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
