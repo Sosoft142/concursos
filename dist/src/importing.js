@@ -48,6 +48,8 @@ export function planContestImport(text, current, normalizeContest, update = fals
   if (!Array.isArray(incomingSubjects) || incomingSubjects.length > 1000) throw new Error('A lista de matérias do pacote é inválida.');
   const subjects = incomingSubjects.map(subjectFrom);
   if (new Set(subjects.map(subject => subject.id)).size !== subjects.length) throw new Error('O pacote repete identificadores de matérias.');
+  const ids=contests.filter(c=>c.id).map(c=>slug(c.id));
+  if(new Set(ids).size!==ids.length)throw Error('Há concursos com o mesmo identificador no arquivo. Corrija as fichas repetidas antes de importar.');
   const existing = current.concursos || [];
   const existingSubjects = current.materias || [];
   const seenContests = new Set(existing.map(contest => contest.id));
@@ -59,7 +61,7 @@ export function planContestImport(text, current, normalizeContest, update = fals
       selected.push({...copy(contest),id:prior.id});
       continue;
     }
-    if (prior || contest.id && seenContests.has(slug(contest.id))) { skipped.push(String(contest.titulo)); continue; }
+    if (prior) { skipped.push(String(contest.titulo)); continue; }
     const record = copy(contest);
     record.id = availableId(record.id || record.curto || record.titulo, seenContests);
     selected.push(record);
@@ -68,9 +70,9 @@ export function planContestImport(text, current, normalizeContest, update = fals
   const usedSubjects = new Set(existingSubjects.map(subject => subject.id));
   const mapping = new Map();
   const addedSubjects = [], extended = [];
+  const linked = new Set(updates.flatMap(id=>oldById.get(id).mats || []));
   for (const subject of subjects.filter(subject => required.has(subject.id))) {
     const originalId = subject.id;
-    const linked = new Set(updates.flatMap(id=>oldById.get(id).mats || []));
     const candidates = existingSubjects.filter(s=>linked.has(s.id) && s.n===subject.n);
     const prior = candidates.find(s=>s.id===originalId) || (candidates.length===1 && (candidates[0].id===slug(originalId) || candidates[0].id.startsWith(slug(originalId)+'-')) ? candidates[0] : null);
     if(prior){

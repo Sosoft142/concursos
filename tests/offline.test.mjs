@@ -33,7 +33,7 @@ test('offline devolve navegação em cache e nunca HTML como JavaScript ausente'
 });
 
 test('versão pública coincide com a interface, shell e worker',()=>{
- const version=JSON.parse(readFileSync('package.json','utf8')).version;
+ const version=JSON.parse(readFileSync('package.json','utf8')).publicVersion;
  assert.ok(readFileSync('dist/src/bootstrap.js','utf8').includes("app.APP_VERSAO = '"+version+"'"));
  for(const file of ['index.html','dist/index.html'])assert.ok(readFileSync(file,'utf8').includes('V'+version+' -->'));
  for(const file of ['sw.js','dist/sw.js'])assert.ok(readFileSync(file,'utf8').includes("const CACHE = PREFIX + '"+version+"'"));

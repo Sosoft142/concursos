@@ -23,3 +23,5 @@
 | Preparação e CI | `scripts/`, `.github/workflows/verify.yml` | `npm run verify` |
 
 Todos os módulos de funcionalidades usam o contexto explícito `app` importado de `state.js`. A ponte de ações legadas existe para preservar os editores e templates atuais durante a migração; novos controles usam eventos delegados. `bootstrap.js` mantém a sequência de inicialização dos dados antigos.
+
+Versão exibida e cache offline usam publicVersion. A versão do pacote segue o formato semântico do npm.
