@@ -71,7 +71,7 @@ try{
    const before=dialogs.length;await page.locator('#add').click();await page.locator('#overlay [data-cancel]').click();await page.locator('#overlay').waitFor({state:'detached'});assert.equal(dialogs.length,before,'editor intacto não deve perguntar');
    await page.locator('#vswitch [data-v="subject"]').focus();await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#vswitch [data-v="week"]').getAttribute('aria-pressed'),'true');await page.keyboard.press('Home');assert.equal(await page.locator('#vswitch [data-v="subject"]').getAttribute('aria-pressed'),'true');
   }else if(name==='concursos'){
-   await page.locator('.list-heading button[onclick="edNovo()"]').click();await page.locator('#modal-root [onclick="edSalvar()"]').click();await invalid('[data-suite-title]');await capture();assert.equal(dialogs.length,0);
+   await page.locator('.list-heading [data-import-action=choose]').click();await page.locator('[data-import-action=manual]').click();await page.locator('#modal-root [onclick="edSalvar()"]').click();await invalid('[data-suite-title]');await capture();assert.equal(dialogs.length,0);
    await page.locator('[data-suite-title]').fill('Concurso fictício');await clean('[data-suite-title]');
    assert.equal(await page.locator('[data-suite-title]').evaluate(el=>RetomarSuite.gestureBlocked(el,document.body)),true);
    await page.locator('#modal-root .modal-f [onclick="edFechar()"]').click();assert.equal(dialogs.length,1);assert.equal(await page.locator('[data-suite-title]').inputValue(),'Concurso fictício');
