@@ -2,7 +2,7 @@ import { app } from './state.js';
 import { ACCENTS, ACCENT_TEXT } from './appearance.js';
 
 export function start() {
-  app.APP_VERSAO = '1.01';
+  app.APP_VERSAO = '1.02';
   app.SEED = {
     materias: [{
       id: 'lp',

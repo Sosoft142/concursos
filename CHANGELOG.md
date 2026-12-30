@@ -1,5 +1,8 @@
 # Histórico
 
+## 1.02 - 30/12/2026
+- Limpeza de estilos antigos e recuperação da versão offline em falhas temporárias do servidor.
+
 ## 1.01 - 30/12/2026
 - Atualização de ícones e remoção do atalho externo do Silhuetta. Ajuste do subtítulo em telas estreitas e da revisão de fichas repetidas.
 
