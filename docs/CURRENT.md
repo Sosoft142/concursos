@@ -8,7 +8,7 @@
 - Etapa 2 da suíte: controles, formulários, janelas, menu e aviso de cópia seguem a referência Retomar; cores e fluxos próprios são preservados.
 - Cabeçalho: nuvem no padrão Retomar, com estados reais e configurações ao lado.
 
-- Versão: **1.01**. Produção: https://sosoft142.github.io/concursos/.
+- Versão: **1.02**. Produção: https://sosoft142.github.io/concursos/.
 - Atalhos superiores para Retomar, Leituras e Minha estante. A versão pública usa publicVersion do package.json.
 - Repositório: `Sosoft142/concursos`, branch principal `main`.
 - PWA sem framework ou bundler; fonte pública em `dist/`, com módulos ES e CSS separado. Organização inspirada no Retomar.

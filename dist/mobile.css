@@ -74,9 +74,6 @@ body { background: var(--bg); }
 .bv-help { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 14px; color: var(--muted); font-size: .9rem; }
 .bv-help summary { cursor: pointer; min-height: 32px; }
 .bv-help p { padding-top: 8px; line-height: 1.65; }
-.acc-add { padding: 14px 18px; gap: 12px; }
-.acc-add p { font-size: .86rem; }
-.cc-io { margin-top: 14px; }
 .section-sub, .area-intro p { line-height: 1.65; }
 .pn-top { gap: 16px; }
 .pn-stats { gap: 12px; }
@@ -171,11 +168,6 @@ body { background: var(--bg); }
   .bv-acts .btn { flex: 1 1 auto; min-height: 44px; justify-content: center; font-size: .85rem; }
   .list-heading { margin-top: 22px; }
   .list-heading h2 { font-size: 1.07rem; }
-  .acc-add { padding: 13px 14px; }
-  .acc-add .aa-ic { width: 34px; height: 34px; }
-  .acc-add b { font-size: .9rem; }
-  .acc-add p { display: none; }
-  .cc-io p { display: none; }
   .area-sep { margin: 28px 0 20px; }
   .src-cols, .lk-grid, .uniq-cols, .etapas { grid-template-columns: minmax(0, 1fr); }
   .section-sub { font-size: .92rem; margin-bottom: 20px; }
@@ -266,15 +258,4 @@ main { position: relative; touch-action: pan-y pinch-zoom; }
 .view.gesture-preview { display: block; position: absolute; left: 16px; right: 16px; pointer-events: none; animation: none; }
 @media (max-width:360px) { .view.gesture-preview { left:12px; right:12px; } }
 
-.import-dialog > p { color:var(--muted); margin-bottom:20px; font-size:.94rem; line-height:1.6; }
-.import-dialog input[type=file] { width:100%; font:inherit; font-size:.9rem; padding:12px 0; color:var(--text); }
-.import-dialog input[type=file]::file-selector-button { font:inherit; background:var(--primary-soft); color:var(--primary-ink); border:1px solid var(--border-strong); border-radius:9px; padding:11px 12px; margin-right:10px; cursor:pointer; }
-.import-dialog details { border-top:1px solid var(--border); padding-top:14px; margin-top:14px; }
-.import-dialog summary { min-height:44px; cursor:pointer; font-size:.94rem; }
-.import-dialog textarea { min-height:180px; font-family:ui-monospace,monospace; font-size:.9rem!important; }
-.import-preview { border:1px solid var(--border-strong); border-radius:12px; padding:16px; margin-top:18px; }
-.import-preview h4 { font-size:1rem; margin-bottom:10px; }
-.import-preview ul { padding-left:20px; }
-.import-preview p { margin-top:12px; font-size:.88rem; color:var(--muted); }
-#contest-import-error { padding:12px; border-radius:10px; background:var(--rose-soft); color:var(--rose); margin-top:16px; }
 .btn:disabled { opacity:.5; cursor:default; }
