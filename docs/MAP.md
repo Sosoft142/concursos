@@ -11,7 +11,7 @@
 | Dados, datas e formatação | `dist/src/domain.js` | `data.test.mjs` |
 | Busca e próximos passos por concurso | `dist/src/catalog.js` | `catalog.test.mjs` |
 | Cartões e gerenciamento | `dist/src/contest-ui.js` | `contest-rendering.test.mjs`, navegador |
-| Importação de arquivos e pacotes de matérias | `dist/src/importing.js`, `import-ui.js` | `importing.test.mjs`, navegador |
+| Cadastro manual, prévia e atualização por JSON | `dist/src/importing.js`, `import-ui.js`, `forms.js` | `importing.test.mjs`, navegador |
 | Persistência, migração e backup | `dist/src/repository.js`, `snapshots.js` | `data.test.mjs`, `checkup.test.mjs` |
 | Navegação e abas | `dist/src/navigation.js`, `history.js` | `navigation.test.mjs` |
 | Gestos | `dist/src/gestures.js` | `gestures.test.mjs`, `catalog.test.mjs`, Android |

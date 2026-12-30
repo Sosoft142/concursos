@@ -1,6 +1,6 @@
 {
   "name": "concursos",
-  "version": "0.35.22",
+  "version": "0.35.23",
   "private": true,
   "type": "module",
   "scripts": {

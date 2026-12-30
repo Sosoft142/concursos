@@ -78,3 +78,25 @@ test('importação preserva data de início e recusa data inválida',()=>{
  assert.equal(plan(c).concursos[0].inscInicio,'2027-01-26');
  assert.throws(()=>plan({...c,inscInicio:'2027-02-31'}),/inválido/);
 });
+
+test('atualizar mantém anotações, inscrição e ordem de tópicos, inclusive após colisão de IDs',()=>{
+  for(const id of ['ibge-lp','lp']){
+    const input=pack();
+    input.materias[0].id=input.concursos[0].mats[0]=input.concursos[0].blocos[0].itens[0].mid=id;
+    const state=applyContestImport(current(),plan(input));
+    Object.assign(state.concursos[1],{notas:'Minhas notas',inscrita:true});
+    const before=structuredClone(state);
+    Object.assign(input.concursos[0],{prova:'2027-02-02',notas:'Do pacote',inscrita:false});
+    input.materias[0].t=['Ortografia','Texto','Novo'];
+    const update=planContestImport(JSON.stringify(input),state,app.ccNormalizar,true);
+    const next=applyContestImport(state,update);
+    assert.deepEqual(state,before);
+    assert.equal(next.concursos.length,2);
+    assert.equal(next.concursos[1].prova,'2027-02-02');
+    assert.equal(next.concursos[1].notas,'Minhas notas');
+    assert.equal(next.concursos[1].inscrita,true);
+    assert.equal(next.materias.length,2);
+    assert.deepEqual(next.materias[1].t,['Texto','Ortografia','Novo']);
+    assert.deepEqual(next.materias[0],state.materias[0]);
+  }
+});
