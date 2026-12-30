@@ -29,6 +29,6 @@ As ações antigas têm uma camada de compatibilidade isolada em `legacy-actions
 
 ## Importar um concurso pronto
 
-Na aba Concursos, escolha **Importar concurso**, selecione o arquivo `.json`, confira a prévia e toque em **Adicionar ao app**. Também é possível colar o texto de uma ficha existente. A importação acrescenta itens, preserva dados anteriores e usa a sincronização configurada no aparelho.
+Em **Meus concursos**, selecione **Adicionar** e escolha **Importar arquivo** ou **Cadastrar manualmente**. Escolha uma ficha .json de até 5 MB ou cole o JSON. Confira a prévia antes de confirmar. Para uma ficha com o mesmo identificador, mantenha a atual ou revise a atualização. A atualização preserva as anotações, a inscrição e a ordem dos tópicos já cadastrados. Para restaurar um backup completo, use Configurações.
 
 O pacote portátil tem `tipo: "concursos-pacote"`, `versao: 1`, `materias: [...]` e `concursos: [...]`. As matérias têm os campos `id`, `n`, `t`, `dica` e `mat`; concursos referenciam seus identificadores em `mats` e no conteúdo. Backups completos continuam no fluxo **Restaurar backup**.

@@ -162,7 +162,9 @@ try{
    await page.waitForTimeout(250);assert.ok(dialogs.length>dialogueCount);assert.equal(await page.evaluate(()=>localStorage.getItem('ocdf-prep')),before);
    await gear.click();await page.locator('.suite-settings .modal-h .icon-btn').first().click();
    // A janela não fecha por clique fora; Escape deve usar a confirmação do próprio editor.
-   await page.locator('button[onclick="edNovo()"]:visible').first().click();
+   await page.locator('#tab-concursos').click();
+   await page.locator('[data-import-action="choose"]').click();
+   await page.locator('[data-import-action="manual"]').click();
    const editor=page.locator('#modal-root .modal');
    await editor.getByLabel('Título do concurso *',{exact:true}).fill('Concurso fictício em edição');
    const count=dialogs.length;

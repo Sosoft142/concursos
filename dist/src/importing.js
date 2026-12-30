@@ -31,7 +31,7 @@ function subjectFrom(value) {
 }
 function sameSubject(a, b) { return a.n === b.n && JSON.stringify(a.t) === JSON.stringify(b.t) && JSON.stringify(a.mat || []) === JSON.stringify(b.mat || []); }
 
-export function planContestImport(text, current, normalizeContest) {
+export function planContestImport(text, current, normalizeContest, update = false) {
   if (typeof text !== 'string' || !text.trim()) throw new Error('Escolha um arquivo JSON ou cole uma ficha para continuar.');
   if (new TextEncoder().encode(text).byteLength > MAX_IMPORT_BYTES) throw new Error('O arquivo excede o limite de 5 MB.');
   let source;
@@ -51,9 +51,15 @@ export function planContestImport(text, current, normalizeContest) {
   const existing = current.concursos || [];
   const existingSubjects = current.materias || [];
   const seenContests = new Set(existing.map(contest => contest.id));
-  const skipped = [], selected = [];
+  const skipped = [], selected = [], updates = [], oldById = new Map(existing.map(c=>[c.id,c]));
   for (const contest of contests) {
-    if (contest.id && seenContests.has(slug(contest.id))) { skipped.push(String(contest.titulo)); continue; }
+    const prior = contest.id && (oldById.get(contest.id) || oldById.get(slug(contest.id)));
+    if(prior && update && !updates.includes(prior.id)){
+      updates.push(prior.id);
+      selected.push({...copy(contest),id:prior.id});
+      continue;
+    }
+    if (prior || contest.id && seenContests.has(slug(contest.id))) { skipped.push(String(contest.titulo)); continue; }
     const record = copy(contest);
     record.id = availableId(record.id || record.curto || record.titulo, seenContests);
     selected.push(record);
@@ -61,9 +67,22 @@ export function planContestImport(text, current, normalizeContest) {
   const required = new Set(selected.flatMap(contest => Array.isArray(contest.mats) ? contest.mats : []));
   const usedSubjects = new Set(existingSubjects.map(subject => subject.id));
   const mapping = new Map();
-  const addedSubjects = [];
+  const addedSubjects = [], extended = [];
   for (const subject of subjects.filter(subject => required.has(subject.id))) {
     const originalId = subject.id;
+    const linked = new Set(updates.flatMap(id=>oldById.get(id).mats || []));
+    const candidates = existingSubjects.filter(s=>linked.has(s.id) && s.n===subject.n);
+    const prior = candidates.find(s=>s.id===originalId) || (candidates.length===1 && (candidates[0].id===slug(originalId) || candidates[0].id.startsWith(slug(originalId)+'-')) ? candidates[0] : null);
+    if(prior){
+      // Existing checkmarks use subject ID and topic index. Never reorder or remove old entries.
+      const key=t=>String(typeof t==='string'?t:t.n).trim().toLocaleLowerCase('pt-BR');
+      const seen=new Set(prior.t.map(key));
+      const extra=subject.t.filter(t=>{if(seen.has(key(t)))return false;seen.add(key(t));return true});
+      if(prior.t.length+extra.length>2000)throw Error('A atualização excede o limite de 2.000 tópicos por matéria.');
+      if(extra.length)extended.push({id:prior.id,n:prior.n,extra});
+      mapping.set(originalId,prior.id);
+      continue;
+    }
     const existingSubject = existingSubjects.find(value => value.id === originalId && sameSubject(value, subject));
     if (existingSubject) { mapping.set(originalId, existingSubject.id); continue; }
     subject.id = availableId(subject.id, usedSubjects);
@@ -79,12 +98,22 @@ export function planContestImport(text, current, normalizeContest) {
     contest.urlBanca = safeUrl(contest.urlBanca);
     for (const link of contest.links || []) link.u = safeUrl(link.u);
     const normalized = normalizeContest(contest, allSubjects);
+    if(updates.includes(contest.id)){
+      const old=oldById.get(contest.id);
+      const merged={...old};
+      for(const k of Object.keys(normalized)){
+        if(Object.hasOwn(contest,k)&&!['inscrita','arquivado','notas','cor','mats'].includes(k)
+          && normalized[k]!=null && normalized[k]!=='' && (!Array.isArray(normalized[k])||normalized[k].length))merged[k]=normalized[k];
+      }
+      merged.mats=[...new Set([...(old.mats||[]),...normalized.mats])];
+      return merged;
+    }
     normalized.nome ||= normalized.titulo;
     normalized.badge ||= (normalized.curto || normalized.titulo).slice(0, 10);
     return normalized;
   });
   validateSnapshot({t:{},d:{concursos:result,materias:addedSubjects}});
-  return {concursos: result, materias: addedSubjects, skipped};
+  return {concursos: result, materias: addedSubjects, skipped, updates, extended};
 }
 
 export function applyContestImport(current, plan) {
@@ -92,7 +121,14 @@ export function applyContestImport(current, plan) {
   const next = copy(current);
   next.concursos ||= [];
   next.materias ||= [];
-  next.concursos.push(...copy(plan.concursos));
+  for(const contest of copy(plan.concursos)){
+    if(plan.updates?.includes(contest.id)){
+      const index=next.concursos.findIndex(c=>c.id===contest.id);
+      if(index<0)throw Error('O concurso mudou. Confira novamente.');
+      next.concursos[index]=contest;
+    }else next.concursos.push(contest);
+  }
+  for(const {id,extra} of plan.extended||[])next.materias.find(s=>s.id===id).t.push(...copy(extra));
   next.materias.push(...copy(plan.materias));
   return next;
 }

@@ -1,5 +1,8 @@
 # Histórico
 
+## 0.35.23 - 30/12/2026
+- Cadastro unificado, formulário manual compacto, prévia automática do JSON e atualização opcional de fichas existentes.
+
 ## 0.35.22 — 26/12/2026
 - Configurações no padrão da suíte, mantendo o tema claro, acesso a backup JSON por arquivo com validação e confirmação de restauração, e opções de copiar/colar preservadas.
 

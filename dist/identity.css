@@ -297,3 +297,29 @@ h1, h2, h3, h4 { letter-spacing: -.035em; }
   .agenda-caption { font-size:.68rem; }
 }
 @media(prefers-reduced-motion:reduce){ .agenda-toggle svg { transition:none; } }
+
+/* Cadastro e conferência de concursos */
+.intake {display:grid;gap:14px;align-content:start;overflow-wrap:anywhere}
+.intake p,.intake span,.intake summary{font-size:.94rem;line-height:1.45}
+.intake-choice,.intake-file,.intake-card,.intake-duplicate{min-width:0;border:1px solid var(--indigo-line);border-radius:6px;padding:16px;color:var(--indigo);background:var(--indigo-soft)}
+.intake-choice{cursor:pointer;display:flex;gap:14px;text-align:left;align-items:center;font:inherit}
+.intake-choice.manual{background:white;color:var(--study);border-color:var(--study-line)}
+.intake-choice:hover{border-color:currentColor}
+.intake-choice b,.intake-file strong{display:block;font-size:1.07rem;margin-bottom:3px}
+.intake-choice svg,.intake-file svg{width:26px;height:26px;flex:none}
+.intake-file{display:grid;text-align:center;justify-items:center;gap:6px;border-style:dashed;padding:22px}
+.intake-file .btn{margin-top:8px}
+.intake summary{cursor:pointer;font-weight:600;color:var(--indigo)}
+.intake textarea{display:block;box-sizing:border-box;width:100%;margin:12px 0;padding:10px;font-size:16px}
+.intake-card{background:white}
+.intake-card h4{font-size:1.15rem;margin:0 0 6px}
+.intake-card dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px;margin:12px 0}
+.intake-card dl:empty,.intake [hidden]{display:none}
+.intake-card dl div{background:var(--indigo-soft);padding:10px}
+.intake-card dt{font-size:.82rem}
+.intake-card dd{margin:3px 0 0;font-weight:600}
+.intake-error,.intake-duplicate{background:var(--deadline-soft);color:#724208;border-color:var(--deadline-line);padding:12px}
+.intake-duplicate .btn{margin:10px 6px 0 0}
+.intake-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.intake-actions .btn{flex:1 1 auto;min-height:44px;white-space:normal}
+.intake-toast{position:fixed;z-index:9999;bottom:calc(82px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#205749;color:white;padding:12px 18px;border-radius:6px;text-align:center;pointer-events:none}

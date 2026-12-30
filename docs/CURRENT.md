@@ -8,7 +8,7 @@
 - Etapa 2 da suíte: controles, formulários, janelas, menu e aviso de cópia seguem a referência Retomar; cores e fluxos próprios são preservados.
 - Cabeçalho: nuvem no padrão Retomar, com estados reais e configurações ao lado.
 
-- Versão: **0.35.22**. Produção: https://sosoft142.github.io/concursos/.
+- Versão: **0.35.23**. Produção: https://sosoft142.github.io/concursos/.
 - Atalhos superiores com fundo branco no símbolo do Retomar e resposta visual ao toque.
 - Repositório: `Sosoft142/concursos`, branch principal `main`.
 - PWA sem framework ou bundler; fonte pública em `dist/`, com módulos ES e CSS separado. Organização inspirada no Retomar.
@@ -21,7 +21,7 @@
 - Fontes para novos concursos ficam recolhidas e abrem também pelo menu lateral.
 - Agenda: cartões compactos empilhados em branco e azul-petróleo, com contagem na tipografia original; um por concurso ativo, em ordem de próximo prazo, considerando todas as datas do cronograma (inclusive isenção e resultados); seta recolhe a lista no aparelho. Cartões abrem o cronograma.
 - Cartões mostram a próxima abertura de inscrições quando futura e, após a abertura, o encerramento. O editor permite informar as duas datas; fichas existentes com abertura identificada no cronograma funcionam sem reimportação. Cartões priorizam título, cargo, prova, inscrição e vagas; engrenagem abre gerenciamento. Busca sem acentos e filtros de inscrição, em uma barra única e compacta.
-- Importação por arquivo JSON ou texto, com prévia antes de adicionar. Pacotes `concursos-pacote`, versão 1, incluem concursos e matérias; IDs em colisão são remapeados sem alterar marcações existentes. Reimportação mantém fichas já cadastradas. A gravação usa o fluxo normal de sincronização.
+- Em **Meus concursos**, selecione **Adicionar** e escolha **Importar arquivo** ou **Cadastrar manualmente**. Escolha uma ficha .json de até 5 MB ou cole o JSON. Confira a prévia antes de confirmar. Para uma ficha com o mesmo identificador, mantenha a atual ou revise a atualização. A atualização preserva as anotações, a inscrição e a ordem dos tópicos já cadastrados. Para restaurar um backup completo, use Configurações. Pacotes concursos-pacote v1 podem incluir várias fichas e matérias.
 - Navegação inferior no celular; editor com campos essenciais primeiro, informações opcionais recolhidas e rótulos associados aos campos.
 - Gestos de toque: arraste com acompanhamento entre abas, inclusive sobre cartões, botões, links e tópicos de estudo. Toques mantêm suas ações; arrastes cancelam o clique. Abertura do menu pela primeira aba e fechamento lateral; campos, áreas horizontais e bordas do sistema ficam fora do gesto.
 - Voltar percorre áreas e fecha menus/janelas; usa a ação real do editor, preservando confirmação de descarte.

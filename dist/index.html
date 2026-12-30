@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Organizador de Concursos · V0.35.22 -->
+<!-- Organizador de Concursos · V0.35.23 -->
 <html data-suite-components="concursos" lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -126,16 +126,13 @@ Comparar
 <div class="agenda-grid" id="next-deadline"></div>
 </section>
 <div class="card bemvindo" id="bemvindo" hidden></div>
-<div class="list-heading"><h2 id="meus-concursos"><span class="heading-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i36"/></svg></span>Meus concursos</h2><button class="btn primary" onclick="edNovo()"><svg viewBox="0 0 24 24"><use href="#i30"/></svg>Adicionar</button></div>
+<div class="list-heading"><h2 id="meus-concursos"><span class="heading-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i36"/></svg></span>Meus concursos</h2><button class="btn primary" data-import-action="choose" aria-label="Adicionar concurso"><svg viewBox="0 0 24 24"><use href="#i30"/></svg>Adicionar</button></div>
 <div class="contest-toolbar" id="contest-toolbar" hidden>
 <div class="search-field suite-list-search" role="search"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i1"/></svg><input type="search" id="contest-search" aria-label="Buscar concursos" placeholder="Buscar concursos" autocomplete="off"/><button type="button" id="contest-clear-search" class="suite-list-clear-button" aria-label="Limpar busca" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
 <select id="contest-filter" class="suite-list-control" aria-label="Filtrar concursos"><option value="all">Todos</option><option value="registered">Inscritos</option><option value="watching">De olho</option></select></div>
 <div id="contest-summary" class="suite-list-summary" hidden><span id="contest-count" role="status" aria-live="polite"></span><button type="button" class="btn ghost sm suite-list-reset" data-contest-action="clearFilters">Limpar filtros</button></div>
 <div class="grid" id="cc-list" style="margin-bottom:14px"></div>
-<div class="cc-io">
-<button class="btn ghost sm" onclick="ccImportar()"><svg viewBox="0 0 24 24"><use href="#i38"/></svg>Importar concurso</button>
-<p>Abra um arquivo JSON ou cole uma ficha. Seus concursos e marcações são preservados.</p>
-</div>
+
 <details class="discovery" id="bloco-fontes">
 <summary id="novos-concursos">Fontes para novos concursos<svg viewBox="0 0 24 24"><use href="#i8"/></svg></summary>
 <p class="section-sub">Fontes oficiais e portais que reúnem os concursos <b>previstos</b> e com <b>edital aberto</b>. Salve os links e cheque com frequência — os prazos de inscrição costumam ser curtos.</p>
@@ -218,17 +215,12 @@ Estudos
 <span class="pn-save" id="pn-save"></span>
 <button class="btn ghost sm" onclick="edConfig()"><svg viewBox="0 0 24 24"><use href="#i23"/></svg>Configurações</button>
 <button class="btn ghost sm" onclick="edMetas()"><svg viewBox="0 0 24 24"><use href="#i19"/></svg>Metas e ritmo</button>
-<button class="btn ghost sm" onclick="bkExport()">Copiar backup</button>
-<button class="btn ghost sm" onclick="bkImport()">Restaurar</button>
 </div>
 </div>
 </div>
 <div class="area-sep" aria-hidden="true"><span class="ln"></span><span class="tx"><svg viewBox="0 0 24 24"><use href="#i0"/></svg>Material por concurso</span><span class="ln"></span></div>
 <div id="acc-list"></div>
-<button class="acc-add" onclick="edNovo()">
-<span class="aa-ic"><svg viewBox="0 0 24 24"><use href="#i30"/></svg></span>
-<span><b>Adicionar outro concurso</b><p>Cadastre um novo edital: ele ganha aqui um cartão que expande, com conteúdo, cronograma, atribuições e links — tudo preenchido por você.</p></span>
-</button>
+
 </section>
 <!-- ============ VIEW: COMPARAR ============ -->
 <section class="view" id="view-comparar" role="tabpanel" aria-labelledby="tab-comparar">

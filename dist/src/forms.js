@@ -276,6 +276,7 @@ app.edVazio = function () {
 };
 app.edNovo = function () {
   app.ED = app.edVazio();
+  app.ED.cor=app.CORES[app.CCT().length%app.CORES.length]?.k||'blue';
   app.EDnovo = true;
   app.edOpen = {
     basico: true
@@ -319,11 +320,12 @@ app.edRender = function () {
     + '<div class="fld-row">'
     + app.fD('Início das inscrições', app.ED.inscInicio, "edSet('inscInicio',this.value)")
     + app.fD('Inscrições até', app.ED.inscAte, "edSet('inscAte',this.value)") + '</div>'
-    + field('Escolaridade', 'nivel', 'Fundamental, médio ou superior')
     + field('Banca organizadora', 'banca', 'Nome da banca')
+    + '<details class="editor-extras" '+(app.edOpen.more?'open':'')+' ontoggle="edOpen.more=this.open"><summary>Informações complementares</summary><div>'
+    + field('Escolaridade', 'nivel', 'Fundamental, médio ou superior')
     + app.fU('Página da banca ou edital', app.ED.urlBanca, "edSet('urlBanca',this.value)")
     + '<label class="chk"><input type="checkbox" ' + (app.ED.inscrita ? 'checked' : '') + ' onchange="edSet(\'inscrita\',this.checked)"/> Já fiz a inscrição</label>'
-    + '<details class="editor-extras" ' + (app.edOpen.extras ? 'open' : '') + ' ontoggle="edOpen.extras=this.open"><summary>Informações adicionais e aparência</summary><div>'
+    + '<details class="editor-extras" ' + (app.edOpen.extras ? 'open' : '') + ' ontoggle="edOpen.extras=this.open"><summary>Nomes e aparência</summary><div>'
     + field('Nome curto', 'curto', 'Usado nos menus e na comparação')
     + field('Banca — nome curto', 'bancaCurto', 'Ex.: FGV')
     + field('Resumo de vagas', 'vagasChip', 'Ex.: 20 vagas + cadastro reserva')
@@ -334,14 +336,15 @@ app.edRender = function () {
   app.CORES.forEach(function (color) {
     basic += '<button type="button" class="cor-sw" style="background:' + app.corVar(color.k) + '" aria-pressed="' + (app.ED.cor === color.k) + '" title="' + app.ea(color.n) + '" onclick="edCor(\'' + color.k + '\')"></button>';
   });
-  basic += '</div></div>' + app.fFmt('Formato da prova', app.ED.formato, "edSet('formato',this.value)", 'Ex.: 60 questões + redação', 72) + '</div></details>';
-  h += app.edSec('basico', 'Identificação e datas', 'o essencial', basic);
+  basic += '</div></div></div></details>' + app.fFmt('Formato da prova', app.ED.formato, "edSet('formato',this.value)", 'Ex.: 60 questões + redação', 72) + '</div></details>';
+  h += basic;
   /* matérias */
   var m = '<p class="hint" style="margin-bottom:10px">Marque as matérias que caem neste concurso. Elas alimentam a lista do edital, o ciclo de estudos e a comparação entre concursos.</p>';
   app.MT().forEach(function (x) {
     m += '<label class="chk"><input type="checkbox" ' + ((app.ED.mats || []).indexOf(x.id) > -1 ? 'checked' : '') + ' onchange="edMatToggle(\'' + x.id + '\',this.checked)"/> ' + app.tx(x.n) + ' <span class="hint" style="margin:0">· ' + (x.t || []).length + ' tópicos</span></label>';
   });
   m += '<button type="button" class="btn ghost sm" style="margin-top:10px" onclick="edMaterias()">' + app.ic('i28') + 'Criar / editar matérias</button>';
+  h += '<details class="editor-extras" '+(app.edOpen.study?'open':'')+' ontoggle="edOpen.study=this.open"><summary>Conteúdo e estudos</summary><div>';
   h += app.edSec('mats', 'Matérias que caem', 'lista do edital e ciclo', m);
   /* ficha */
   var f = '';
@@ -453,7 +456,7 @@ app.edRender = function () {
     u: ''
   }, 'Adicionar link');
   h += app.edSec('links', 'Links do concurso', (app.ED.links || []).length + ' links', lk);
-  h += '</div><div class="modal-f">' + (app.EDnovo ? '' : '<button class="btn danger" onclick="edRemover(ED.id,true)">' + app.ic('i29') + 'Remover concurso</button>') + '<span class="sp"></span><button class="btn ghost" onclick="edFechar()">Cancelar</button>' + '<button class="btn primary" onclick="edSalvar()">' + app.ic('i32') + 'Salvar</button></div>';
+  h += '</div></details></div><div class="modal-f">' + (app.EDnovo ? '' : '<button class="btn danger" onclick="edRemover(ED.id,true)">' + app.ic('i29') + 'Remover concurso</button>') + '<span class="sp"></span><button class="btn ghost" onclick="edFechar()">Cancelar</button>' + '<button class="btn primary" onclick="edSalvar()">' + app.ic('i32') + (app.EDnovo?'Adicionar concurso':'Salvar')+'</button></div>';
   app.modalAbrir(h, false);
 };
 /* ---------- salvar ---------- */
@@ -489,6 +492,13 @@ app.edSalvar = function () {
   app.ED.atribuicoes = app.linhas(app.ED.__atr);
   delete app.ED.__it;
   delete app.ED.__atr;
+  const creating=app.EDnovo;
+  if(creating){
+    app.ED.titulo=app.ED.titulo.trim();
+    app.ED.curto ||= app.ED.titulo.split(/\s+[—–-]\s+/)[0].slice(0,40);
+    app.ED.bancaCurto ||= app.ED.banca?.match(/\(([A-Z]{2,12})\)/)?.[1] || app.ED.banca || '';
+    app.ED.sub ||= app.ED.cargo || '';
+  }
   if (!app.ED.id) app.ED.id = app.idLivre(app.slug(app.ED.curto || app.ED.titulo), app.CCT());
   if (!app.ED.nome) app.ED.nome = app.ED.titulo;
   if (!app.ED.badge) app.ED.badge = (app.ED.curto || app.ED.titulo).slice(0, 10);
@@ -496,9 +506,11 @@ app.edSalvar = function () {
     a = app.CCT();
   for (var k = 0; k < a.length; k++) if (a[k].id === app.ED.id) i = k;
   if (i > -1) a[i] = app.ED;else a.push(app.ED);
+  const saved=app.ED;
   app.ED = null;
   app.DADOS.updatedAt = new Date().toISOString();
   app.saveS();
+  if(creating&&app.finishContest&&app.persistOk){app.renderTudo();app.finishContest(saved,'Concurso adicionado');return;}
   app.modalFechar();
   app.renderTudo();
 };
